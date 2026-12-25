@@ -1,0 +1,388 @@
+import type { AsiKaydi, DisBilgisi } from './tipler';
+
+/** 20 Süt Dişi (Üst 10 + Alt 10) — AAPD / Pediatrik Diş Hekimliği referansı */
+export const SUT_DISLERI: DisBilgisi[] = [
+  // Üst Çene (Sol 5..1, Sağ 1..5)
+  {
+    id: 'ust-sol-5',
+    ad: 'Üst Sol 2. Azı Dişi',
+    cene: 'ust',
+    taraf: 'sol',
+    sira: 5,
+    cikisAyi: '25–33. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: 'Son çıkan büyük süt azısıdır; çiğneme yüzeyleri geniş olduğu için çürüğe karşı düzenli fırçalama kritiktir.',
+  },
+  {
+    id: 'ust-sol-4',
+    ad: 'Üst Sol 1. Azı Dişi',
+    cene: 'ust',
+    taraf: 'sol',
+    sira: 4,
+    cikisAyi: '13–19. ay',
+    dusmeYasi: '9–11 yaş',
+    aciklama: 'Geniş yüzeyi nedeniyle çıkarken ön dişlere göre biraz daha fazla huzursuzluk ve salya yapabilir.',
+  },
+  {
+    id: 'ust-sol-3',
+    ad: 'Üst Sol Köpek Dişi',
+    cene: 'ust',
+    taraf: 'sol',
+    sira: 3,
+    cikisAyi: '16–22. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: 'Genellikle 1. azı dişlerinden sonra çıkarak yan kesici ile azı arasındaki boşluğu doldurur.',
+  },
+  {
+    id: 'ust-sol-2',
+    ad: 'Üst Sol Yan Kesici',
+    cene: 'ust',
+    taraf: 'sol',
+    sira: 2,
+    cikisAyi: '9–13. ay',
+    dusmeYasi: '7–8 yaş',
+    aciklama: 'Üst ön iki dişten kısa süre sonra çıkar; gülüşü hızla belirginleştirir.',
+  },
+  {
+    id: 'ust-sol-1',
+    ad: 'Üst Sol Orta Kesici',
+    cene: 'ust',
+    taraf: 'sol',
+    sira: 1,
+    cikisAyi: '8–12. ay',
+    dusmeYasi: '6–7 yaş',
+    aciklama: 'Genellikle alt ön iki dişin ardından gelen ilk üst dişlerden biridir.',
+  },
+  {
+    id: 'ust-sag-1',
+    ad: 'Üst Sağ Orta Kesici',
+    cene: 'ust',
+    taraf: 'sag',
+    sira: 1,
+    cikisAyi: '8–12. ay',
+    dusmeYasi: '6–7 yaş',
+    aciklama: 'Üst orta kesiciler ısırma ve koparma becerisini güçlendirir.',
+  },
+  {
+    id: 'ust-sag-2',
+    ad: 'Üst Sağ Yan Kesici',
+    cene: 'ust',
+    taraf: 'sag',
+    sira: 2,
+    cikisAyi: '9–13. ay',
+    dusmeYasi: '7–8 yaş',
+    aciklama: '1 yaşına yaklaşırken üst çenede 4 ön diş tamamlanmaya başlar.',
+  },
+  {
+    id: 'ust-sag-3',
+    ad: 'Üst Sağ Köpek Dişi',
+    cene: 'ust',
+    taraf: 'sag',
+    sira: 3,
+    cikisAyi: '16–22. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: 'Gıdaları koparmada etkilidir; 1,5 yaş civarında belirir.',
+  },
+  {
+    id: 'ust-sag-4',
+    ad: 'Üst Sağ 1. Azı Dişi',
+    cene: 'ust',
+    taraf: 'sag',
+    sira: 4,
+    cikisAyi: '13–19. ay',
+    dusmeYasi: '9–11 yaş',
+    aciklama: '1 yaş sonrası aile yemeklerini öğütmede büyük kolaylık sağlar.',
+  },
+  {
+    id: 'ust-sag-5',
+    ad: 'Üst Sağ 2. Azı Dişi',
+    cene: 'ust',
+    taraf: 'sag',
+    sira: 5,
+    cikisAyi: '25–33. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: '2,5–3 yaş civarında tamamlanan son süt dişidir.',
+  },
+
+  // Alt Çene (Sol 5..1, Sağ 1..5)
+  {
+    id: 'alt-sol-5',
+    ad: 'Alt Sol 2. Azı Dişi',
+    cene: 'alt',
+    taraf: 'sol',
+    sira: 5,
+    cikisAyi: '23–31. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: 'Alt çenedeki son süt dişidir; 2–2,5 yaş arasında çıkar.',
+  },
+  {
+    id: 'alt-sol-4',
+    ad: 'Alt Sol 1. Azı Dişi',
+    cene: 'alt',
+    taraf: 'sol',
+    sira: 4,
+    cikisAyi: '14–18. ay',
+    dusmeYasi: '9–11 yaş',
+    aciklama: 'Çiğneme fonksiyonunu hızla geliştiren ilk alt azı dişidir.',
+  },
+  {
+    id: 'alt-sol-3',
+    ad: 'Alt Sol Köpek Dişi',
+    cene: 'alt',
+    taraf: 'sol',
+    sira: 3,
+    cikisAyi: '17–23. ay',
+    dusmeYasi: '9–12 yaş',
+    aciklama: 'Genellikle üst köpek dişlerinden hemen sonra çıkar.',
+  },
+  {
+    id: 'alt-sol-2',
+    ad: 'Alt Sol Yan Kesici',
+    cene: 'alt',
+    taraf: 'sol',
+    sira: 2,
+    cikisAyi: '10–16. ay',
+    dusmeYasi: '7–8 yaş',
+    aciklama: '10. ay ile 16. ay arasında çıkarak alt ön sırayı 4 dişe tamamlar.',
+  },
+  {
+    id: 'alt-sol-1',
+    ad: 'Alt Sol Orta Kesici (İlk Diş!)',
+    cene: 'alt',
+    taraf: 'sol',
+    sira: 1,
+    cikisAyi: '6–10. ay',
+    dusmeYasi: '6–7 yaş',
+    aciklama: 'Bebeklerin büyük çoğunluğunda ilk çıkan diş çiftidir (4. aydan 12. aya kadar çıkması normaldir).',
+  },
+  {
+    id: 'alt-sag-1',
+    ad: 'Alt Sağ Orta Kesici (İlk Diş!)',
+    cene: 'alt',
+    taraf: 'sag',
+    sira: 1,
+    cikisAyi: '6–10. ay',
+    dusmeYasi: '6–7 yaş',
+    aciklama: 'Genellikle eşiyle birkaç gün/hafta arayla çıkar. İlk diş göründüğü an fırçalamaya başlanır!',
+  },
+  {
+    id: 'alt-sag-2',
+    ad: 'Alt Sağ Yan Kesici',
+    cene: 'alt',
+    taraf: 'sag',
+    sira: 2,
+    cikisAyi: '10–16. ay',
+    dusmeYasi: '7–8 yaş',
+    aciklama: '10. ay civarında belirmeye başlayabilir.',
+  },
+  {
+    id: 'alt-sag-3',
+    ad: 'Alt Sağ Köpek Dişi',
+    cene: 'alt',
+    taraf: 'sag',
+    sira: 3,
+    cikisAyi: '17–23. ay',
+    dusmeYasi: '9–12 yaş',
+    aciklama: '2 yaşına doğru süt dişi sırasını sıkılaştırır.',
+  },
+  {
+    id: 'alt-sag-4',
+    ad: 'Alt Sağ 1. Azı Dişi',
+    cene: 'alt',
+    taraf: 'sag',
+    sira: 4,
+    cikisAyi: '14–18. ay',
+    dusmeYasi: '9–11 yaş',
+    aciklama: '1,5 yaş civarında çıkarken soğuk diş kaşıyıcı çok rahatlatıcı olur.',
+  },
+  {
+    id: 'alt-sag-5',
+    ad: 'Alt Sağ 2. Azı Dişi',
+    cene: 'alt',
+    taraf: 'sag',
+    sira: 5,
+    cikisAyi: '23–31. ay',
+    dusmeYasi: '10–12 yaş',
+    aciklama: '20 süt dişini tamamlayan son azı dişlerindendir.',
+  },
+];
+
+export const KALICI_DIS_DONEMLERI = [
+  {
+    yas: '6–7 Yaş',
+    disler: '6 Yaş Kalıcı Azıları + Alt ve Üst Orta Kesiciler',
+    not: '6 yaş azıları hiçbir süt dişi düşmeden en arkada sessizce çıkar! Genellikle süt dişi sanıldığı için ihmal edilir; ömür boyu kalıcıdır ve fissür örtücü/fırçalama çok önemlidir.',
+  },
+  {
+    yas: '7–8 Yaş',
+    disler: 'Alt ve Üst Yan Kesiciler',
+    not: 'Kalıcı ön dişler süt dişlerine göre daha büyük ve hafif sarımtırak görünür; çene büyüdükçe hizalanır.',
+  },
+  {
+    yas: '9–10 Yaş',
+    disler: 'Alt Köpek Dişleri ve 1. Küçük Azılar (Premolarlar)',
+    not: 'Karışık dişlenme dönemi sürer. 7–8 yaş civarında bir ortodonti kontrolü çene darlığı veya yer darlığını erken fark ettirir.',
+  },
+] as const;
+
+export const DIS_BELIRTILERI = {
+  gercek: [
+    'Salya akışında belirgin artış ve çenede hafif kızarıklık',
+    'Ellerini, oyuncakları veya her şeyi sertçe ısırma isteği',
+    'Diş etinde hafif şişlik, kızarıklık veya parlak beyaz çizgi',
+    'Hafif huzursuzluk, geçici iştah azalması veya gece sık uyanma',
+    '37,5–38°C’yi geçmeyen hafif vücut ısısı artışı',
+  ],
+  yanlisBilinen: [
+    '38,5°C ve üzeri yüksek ateş DİŞTEN DEĞİLDİR — enfeksiyon açısından doktor görmelidir.',
+    'Şiddetli sulu ishal, kusma, öksürük veya vücutta döküntü diş belirtisi değildir.',
+    '15–18. aya kadar hiç diş çıkmadıysa çocuk diş hekimine (pedodontist) danışılmalıdır.',
+  ],
+  guvenliRahatlatma: [
+    'Buzdolabında soğutulmuş (buzlukta dondurulmamış!) silikon diş kaşıyıcı',
+    'Temiz, soğuk ve nemli tülbent/bez çiğnetme',
+    'Temiz parmakla diş etine hafif baskılı masaj',
+    '6+ ay bebeklerde soğutulmuş meyve filesi / serin yoğurt',
+  ],
+  kacinilmasiGereken: [
+    'Benzokain veya lidokain içeren uyuşturucu diş jelleri (FDA ve pediatri dernekleri uyarır!)',
+    'Kehribar diş kolyeleri ve bileklikleri (boğulma ve yutma tehlikesi)',
+    'Buzlukta taş gibi dondurulmuş kaşıyıcılar (diş etinde soğuk yanığı yapabilir)',
+  ],
+  fircalama: [
+    'İlk diş çıktığı gün: Günde 2 kez yumuşak bebek fırçası + florürlü (1000 ppm) macun SADECE pirinç tanesi kadar.',
+    '3–6 yaş: Bezelye tanesi kadar macun, tükürmeyi öğretme, ebeveyn kontrolünde fırçalama.',
+    '6–10 yaş: 8 yaşa kadar akşam fırçalamasını ebeveyn kontrol etmeli; 6 ayda bir diş hekimi kontrolü yapılmalıdır.',
+  ],
+} as const;
+
+/** T.C. Sağlık Bakanlığı Güncel Çocukluk Dönemi Aşı Takvimi (Altılı Karma Aşı dahil) */
+export const ASI_TAKVIMI: AsiKaydi[] = [
+  {
+    id: 'asi-dogum',
+    donem: 'Doğumda',
+    aySirasi: 0,
+    asilar: ['Hepatit B (1. Doz)'],
+    not: 'Hastanede doğumdan sonraki ilk saatlerde uygulanır. (1. aydaki tekli Hepatit B, Altılı Karma geçişiyle 2. aydaki karma aşıya entegre edilmiştir.)',
+  },
+  {
+    id: 'asi-2-ay',
+    donem: '2. Ayın Sonu',
+    aySirasi: 2,
+    asilar: [
+      'Altılı Karma Aşı – 1. Doz (DaBT-İPA-Hib-HepB)',
+      'KPA – Konjuge Pnömokok (1. Doz)',
+      'BCG – Verem Aşısı (Tek Doz)',
+    ],
+    not: 'Difteri, boğmaca, tetanoz, çocuk felci, Hib ve Hepatit B tek enjeksiyonda verilir.',
+  },
+  {
+    id: 'asi-4-ay',
+    donem: '4. Ayın Sonu',
+    aySirasi: 4,
+    asilar: [
+      'Altılı Karma Aşı – 2. Doz (DaBT-İPA-Hib-HepB)',
+      'KPA – Konjuge Pnömokok (2. Doz)',
+    ],
+    not: 'Aşı sonrası hafif ateş ve enjeksiyon yerinde hassasiyet 24–48 saat görülebilir.',
+  },
+  {
+    id: 'asi-6-ay',
+    donem: '6. Ayın Sonu',
+    aySirasi: 6,
+    asilar: [
+      'Altılı Karma Aşı – 3. Doz (DaBT-İPA-Hib-HepB)',
+      'OPA – Oral Polio / Çocuk Felci (1. Doz, ağızdan damla)',
+    ],
+    not: 'Altılı karma aşı serisinin 3. dozu tamamlanır.',
+  },
+  {
+    id: 'asi-9-ay',
+    donem: '9. Ayın Sonu',
+    aySirasi: 9,
+    asilar: ['KKK – Kızamık, Kızamıkçık, Kabakulak (Ek Doz)'],
+    not: 'Ulusal takvimde kızamığa karşı erken koruma sağlayan ek dozdur.',
+  },
+  {
+    id: 'asi-12-ay',
+    donem: '12. Ayın Sonu (1 Yaş)',
+    aySirasi: 12,
+    asilar: [
+      'KKK – Kızamık, Kızamıkçık, Kabakulak (1. Rutin Doz)',
+      'Suçiçeği (1. Doz)',
+      'KPA – Konjuge Pnömokok (Pekiştirme / Rapel Dozu)',
+    ],
+    not: 'Canlı aşılardan (KKK/Suçiçeği) 7–14 gün sonra hafif ateş veya döküntü görülebilir.',
+  },
+  {
+    id: 'asi-18-ay',
+    donem: '18. Ayın Sonu',
+    aySirasi: 18,
+    asilar: [
+      'Altılı Karma Aşı – Pekiştirme / Rapel Dozu',
+      'OPA – Oral Polio (2. Doz)',
+      'Hepatit A (1. Doz)',
+    ],
+    not: '1,5 yaş çocuk sağlığı kontrolüyle birlikte ASM’de ücretsiz uygulanır.',
+  },
+  {
+    id: 'asi-24-ay',
+    donem: '24. Ayın Sonu (2 Yaş)',
+    aySirasi: 24,
+    asilar: ['Hepatit A (2. Doz)'],
+    not: 'Hepatit A bağışıklığını tamamlar.',
+  },
+  {
+    id: 'asi-48-ay',
+    donem: '48. Ay / 4 Yaş (veya İlkokul 1. Sınıf)',
+    aySirasi: 48,
+    asilar: [
+      'KKK (2. Doz)',
+      'Dörtlü Karma Pekiştirme (DaBT-İPA)',
+      'Suçiçeği (2. Doz – güncel takvim kapsamında)',
+    ],
+    not: 'Okul öncesi / ilkokul başlangıcı bağışıklık pekiştirmeleridir; çocuğunuzun doğum tarihine göre ASM takvimini teyit edin.',
+  },
+];
+
+export const OZEL_ASILAR_NOTU =
+  'Ulusal takvim dışındaki özel aşılar (Rotavirüs 2–6. ay, Meningokok ACWY & B, 6+ ay yıllık Grip aşısı) için çocuk doktorunuzla zamanlama planlayabilirsiniz.';
+
+export const ACIL_KIRMIZI_BAYRAKLAR = [
+  '0–3 aylık bebekte koltuk altı veya makattan 38,0°C ve üzeri ateş (her zaman ACİL değerlendirme!)',
+  'Nefes almada zorlanma, hızlı nefes, burun kanatlarının açılıp kapanması veya kaburga aralarının içeri çekilmesi',
+  'Dudaklarda, dilde veya yüzde morarma ya da belirgin solukluk',
+  'Aşırı halsizlik, uyandırmada güçlük, göz teması kurmama veya havale/nöbet',
+  '6–8 saatten uzun süre hiç ıslak bez olmaması, gözyaşsız ağlama, ağız kuruluğu (sıvı kaybı)',
+  'Sürekli veya fışkırır tarzda kusma (özellikle yeşil/safralı) ya da dışkıda kan',
+  'Cam bardakla bastırıldığında solmayan mor/kırmızı döküntüler',
+] as const;
+
+export const EK_REHBERLER = [
+  {
+    baslik: 'Tuvalet Eğitimi Hazırlık İşaretleri (18–36 Ay)',
+    maddeler: [
+      'Gündüzleri bezinin en az 2 saat kuru kalması',
+      'Kakasını/çişini yaparken saklanması veya haber vermesi',
+      'Basit komutları anlayıp pantolonunu aşağı çekebilmesi',
+      'Baskı yapmadan, ortalama 2–3 yaş arası çocuk hazır olduğunda başlamak süreci çok kısaltır.',
+    ],
+  },
+  {
+    baslik: 'Ekran Süresi Rehberi (WHO & AAP)',
+    maddeler: [
+      '0–18 ay: Görüntülü aile görüşmesi dışında SIFIR ekran.',
+      '18–24 ay: Mümkünse yok; olacaksa ebeveyn eşliğinde çok kısa kaliteli içerik.',
+      '2–5 yaş: Günde en fazla 1 saat, ebeveyn eşliğinde ve yatmadan 1 saat önce kapalı.',
+      '6–10 yaş: Ödev, uyku (9–12 sa) ve günlük 60 dk fiziksel aktiviteyi etkilemeyecek net günlük sınırlar (ort. 1–1,5 saat eğlence ekranı).',
+    ],
+  },
+  {
+    baslik: 'Ateş & Oda Sıcaklığı Hızlı İpuçları',
+    maddeler: [
+      'İdeal bebek odası: 20–22°C, nem %45–55.',
+      '3 aydan büyük çocukta ateşin derecesinden çok çocuğun genel hali önemlidir (oynuyor, sıvı alıyorsa panik yapmayın).',
+      'Ateşte ince kıyafet, bol sıvı ve ılık (soğuk değil!) duş rahatlatır; ateş düşürücü dozu mutlaka kiloya göre ve doktor önerisiyle verilmelidir (çocukta aspirin asla kullanılmaz!).',
+    ],
+  },
+] as const;

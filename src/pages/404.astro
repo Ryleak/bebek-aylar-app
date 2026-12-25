@@ -1,0 +1,18 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { yol } from '../lib/yol';
+---
+
+<Taban baslik="Sayfa Bulunamadı · Büyüme Rehberi">
+  <main class="sayfa-404">
+    <div class="kart-404">
+      <p class="etiket-404">404</p>
+      <h1>Aradığın sayfa burada değil</h1>
+      <p class="soluk">
+        Ana rehbere dönüp 0–10 yaş gelişim, uyku, beslenme, ağlama ve diş çıkarma araçlarını
+        kullanabilirsin.
+      </p>
+      <a class="dugme-ana" href={yol()}>Ana sayfaya dön</a>
+    </div>
+  </main>
+</Taban>

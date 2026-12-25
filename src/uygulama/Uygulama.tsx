@@ -26,43 +26,17 @@ const SEKMELER: Array<{
   kisa: string;
   ikon: () => JSX.Element;
 }> = [
-  { id: 'donemler', etiket: 'Ay & Yaş Dönemleri', kisa: 'Dönemler', ikon: () => <TakvimIkon /> },
-  {
-    id: 'uyku-beslenme',
-    etiket: 'Uyku & Beslenme',
-    kisa: 'Uyku/Mama',
-    ikon: () => <UykuIkon />,
-  },
+  { id: 'donemler', etiket: 'Ay & Yaş', kisa: 'Ay & Yaş', ikon: () => <TakvimIkon /> },
+  { id: 'uyku-beslenme', etiket: 'Uyku & Yemek', kisa: 'Uyku/Yemek', ikon: () => <UykuIkon /> },
   { id: 'aglama-gaz', etiket: 'Ağlama & Gaz', kisa: 'Ağlama/Gaz', ikon: () => <KalpIkon /> },
   { id: 'dis-saglik', etiket: 'Diş & Sağlık', kisa: 'Diş/Sağlık', ikon: () => <DisIkon /> },
-  { id: 'buyume', etiket: 'Kız/Erkek Büyüme', kisa: 'Büyüme', ikon: () => <GrafikIkon /> },
-];
-
-interface HizliKonu {
-  etiket: string;
-  sekme: SekmeId;
-  donemId?: string;
-  uykuAlt?: 'uyku' | 'beslenme';
-}
-
-const HIZLI_KONULAR: HizliKonu[] = [
-  { etiket: '3. Ay', sekme: 'donemler', donemId: '3-ay' },
-  { etiket: '6. Ay Ek Gıda', sekme: 'donemler', donemId: '6-ay' },
-  { etiket: '10. Ay', sekme: 'donemler', donemId: '10-ay' },
-  { etiket: '8–10 Yaş', sekme: 'donemler', donemId: '8-10-yas' },
-  { etiket: 'Uyku Saatleri', sekme: 'uyku-beslenme', uykuAlt: 'uyku' },
-  { etiket: 'Emzirme & Anne Sütü', sekme: 'uyku-beslenme', uykuAlt: 'beslenme' },
-  { etiket: 'Gaz & Kolik', sekme: 'aglama-gaz' },
-  { etiket: 'Diş & Kaka Renkleri', sekme: 'dis-saglik' },
-  { etiket: 'WHO Boy-Kilo', sekme: 'buyume' },
+  { id: 'buyume', etiket: 'Büyüme', kisa: 'Büyüme', ikon: () => <GrafikIkon /> },
 ];
 
 export function Uygulama(): JSX.Element {
   const [sekme, setSekme] = useState<SekmeId>('donemler');
   const [cinsiyet, setCinsiyet] = useState<Cinsiyet>('kiz');
   const [seciliDonemId, setSeciliDonemId] = useState<string>('3-ay');
-  const [uykuAltBolum, setUykuAltBolum] = useState<'uyku' | 'beslenme'>('uyku');
-  const [uykuAnahtar, setUykuAnahtar] = useState<number>(0);
   const [koyuTema, setKoyuTema] = useState<boolean>(false);
 
   useEffect(() => {
@@ -74,7 +48,7 @@ export function Uygulama(): JSX.Element {
     setKoyuTema(yeni);
     document.documentElement.dataset.tema = yeni ? 'koyu' : 'acik';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', yeni ? '#0f1419' : '#faf8f5');
+    if (meta) meta.setAttribute('content', yeni ? '#12161b' : '#f7f7f5');
     try {
       localStorage.setItem(UYGULAMA.temaAnahtar, yeni ? 'koyu' : 'acik');
     } catch {
@@ -90,18 +64,9 @@ export function Uygulama(): JSX.Element {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const hizliKonuAc = (konu: HizliKonu) => {
-    if (konu.donemId) setSeciliDonemId(konu.donemId);
-    if (konu.uykuAlt) {
-      setUykuAltBolum(konu.uykuAlt);
-      setUykuAnahtar((n) => n + 1);
-    }
-    sekmeyeGit(konu.sekme);
-  };
-
   return (
     <div class="kabuk">
-      {/* Üst Sabit Cam Çubuk */}
+      {/* Sade Sabit Üst Çubuk */}
       <header class="ust-cubuk">
         <div class="ust-ic">
           <div class="marka">
@@ -115,7 +80,7 @@ export function Uygulama(): JSX.Element {
           </div>
 
           <div class="ust-aksiyonlar">
-            {/* 1-Tık Kız / Erkek Seçici (WHO farkları için — Form/Input yok) */}
+            {/* Tüm sitedeki TEK Kız / Erkek seçici */}
             <div class="cinsiyet-mini" role="group" aria-label="Kız veya erkek referans seçimi">
               <button
                 type="button"
@@ -165,24 +130,6 @@ export function Uygulama(): JSX.Element {
       </header>
 
       <main class="ana-alan">
-        {/* Tek Tık Hızlı Konu Geçiş Şeridi (Sıfır Input!) */}
-        <div class="hizli-serit" aria-label="Popüler konulara hızlı geçiş">
-          <div class="hap-serit">
-            {HIZLI_KONULAR.map((k) => (
-              <button
-                key={k.etiket}
-                type="button"
-                class="hap ikincil"
-                style={{ minHeight: '34px', padding: '5px 12px', fontSize: '12.5px' }}
-                onClick={() => hizliKonuAc(k)}
-              >
-                {k.etiket}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Aktif Sekme İçeriği */}
         {sekme === 'donemler' && (
           <DonemlerSekme
             seciliDonemId={seciliDonemId}
@@ -191,28 +138,17 @@ export function Uygulama(): JSX.Element {
           />
         )}
 
-        {sekme === 'uyku-beslenme' && (
-          <UykuBeslenmeSekme
-            key={uykuAnahtar}
-            seciliAy={seciliDonem.ayOrta}
-            baslangicAltBolum={uykuAltBolum}
-          />
-        )}
+        {sekme === 'uyku-beslenme' && <UykuBeslenmeSekme seciliAy={seciliDonem.ayOrta} />}
 
         {sekme === 'aglama-gaz' && <AglamaGazSekme />}
 
         {sekme === 'dis-saglik' && <DisSaglikSekme />}
 
-        {sekme === 'buyume' && (
-          <BuyumeAraclarSekme cinsiyet={cinsiyet} onCinsiyetDegistir={setCinsiyet} />
-        )}
+        {sekme === 'buyume' && <BuyumeAraclarSekme cinsiyet={cinsiyet} />}
 
-        {/* Tıbbi Bilgilendirme Alt Notu */}
         <footer class="alt-not">
-          <strong>Tıbbi Bilgilendirme Notu:</strong> Bu rehber WHO (Dünya Sağlık Örgütü), CDC &amp;
-          AAP (Amerikan Pediatri Akademisi) ve T.C. Sağlık Bakanlığı güncel kılavuzları temel
-          alınarak bilgilendirme amacıyla hazırlanmıştır; doktor muayenesinin yerini tutmaz. Her
-          çocuğun gelişim hızı kendine özgüdür.
+          <strong>Bilgilendirme:</strong> WHO, CDC &amp; AAP ve T.C. Sağlık Bakanlığı güncel
+          kılavuzlarına dayalı genel bilgi rehberidir; doktor muayenesinin yerini tutmaz.
         </footer>
       </main>
 

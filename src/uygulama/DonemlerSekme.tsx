@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { EVRE_GRUPLARI, GELISIM_DONEMLERI } from '../veri/donemler';
 import { BUYUME_ATAK_TAKVIMI } from '../veri/ekBilgiler';
@@ -10,17 +11,24 @@ interface Props {
   onDonemSec: (donemId: string) => void;
 }
 
+type AltGorunum = 'ne-yapmali' | 'beslenme-dikkat' | 'neler-oluyor' | 'atak';
+
+function kisaPencere(metin: string): string {
+  return metin.split('(')[0]?.trim() ?? metin;
+}
+
 export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): JSX.Element {
+  const [altGorunum, setAltGorunum] = useState<AltGorunum>('ne-yapmali');
+
   const seciliDonem =
     GELISIM_DONEMLERI.find((d) => d.id === seciliDonemId) ?? GELISIM_DONEMLERI[3]!;
   const aktifGrup: EvreGrupId = seciliDonem.grup;
   const grupDonemleri = GELISIM_DONEMLERI.filter((d) => d.grup === aktifGrup);
 
   const who = whoReferansGetir(seciliDonem.ayOrta, cinsiyet);
-  const digerCinsiyet: Cinsiyet = cinsiyet === 'kiz' ? 'erkek' : 'kiz';
-  const digerWho = whoReferansGetir(seciliDonem.ayOrta, digerCinsiyet);
   const cinsiyetAd = cinsiyet === 'kiz' ? 'Kız' : 'Erkek';
-  const digerAd = digerCinsiyet === 'kiz' ? 'Kız' : 'Erkek';
+  const atakGoster = seciliDonem.ayOrta <= 15;
+  const etkinGorunum: AltGorunum = !atakGoster && altGorunum === 'atak' ? 'ne-yapmali' : altGorunum;
 
   const suAnIndeks = GELISIM_DONEMLERI.findIndex((d) => d.id === seciliDonem.id);
   const onceki = suAnIndeks > 0 ? GELISIM_DONEMLERI[suAnIndeks - 1] : null;
@@ -31,205 +39,241 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
 
   return (
     <div class="bolum">
-      {/* Hızlı Dönem Grubu & Ay Seçici */}
-      <div class="kart" style={{ gap: '10px' }}>
-        <div class="kart-baslik">
-          <h2>0 Aydan 10 Yaşa Gelişim Rehberi</h2>
-          <span class="rozet">21 Ayrıntılı Dönem</span>
-        </div>
-
-        <div class="hap-serit" role="tablist" aria-label="Yaş grupları">
-          {EVRE_GRUPLARI.map((grup) => (
-            <button
-              key={grup.id}
-              type="button"
-              role="tab"
-              aria-selected={aktifGrup === grup.id}
-              class={`hap ${aktifGrup === grup.id ? 'aktif' : ''}`}
-              onClick={() => {
-                const ilk = GELISIM_DONEMLERI.find((d) => d.grup === grup.id);
-                if (ilk) onDonemSec(ilk.id);
-              }}
-            >
-              {grup.etiket}
-            </button>
-          ))}
-        </div>
-
-        <div class="hap-serit" aria-label="Ay ve yaş seçimi">
-          {grupDonemleri.map((donem) => (
-            <button
-              key={donem.id}
-              type="button"
-              class={`hap ikincil ${donem.id === seciliDonem.id ? 'aktif' : ''}`}
-              onClick={() => onDonemSec(donem.id)}
-            >
-              {donem.kisaAd}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Seçili Dönem Hero Kartı */}
-      <section class="kart kart-vurgu" aria-live="polite">
-        <div class="kart-baslik">
-          <div>
-            <span class="rozet beyaz">{seciliDonem.yasAraligi}</span>
-            <h2 style={{ marginTop: '6px', fontSize: '23px' }}>{seciliDonem.baslik}</h2>
+      {/* Tek, Net, Kesilmeyen Yaş Filtresi */}
+      <section class="filtre-panel" aria-label="Yaş ve ay seçimi">
+        <div>
+          <p class="kucuk-etiket">1. Yaş Grubu</p>
+          <div class="filtre-izgara" role="tablist" aria-label="Yaş grupları">
+            {EVRE_GRUPLARI.map((grup) => (
+              <button
+                key={grup.id}
+                type="button"
+                role="tab"
+                aria-selected={aktifGrup === grup.id}
+                class={`filtre-btn ${aktifGrup === grup.id ? 'aktif' : ''}`}
+                onClick={() => {
+                  const ilk = GELISIM_DONEMLERI.find((d) => d.grup === grup.id);
+                  if (ilk) onDonemSec(ilk.id);
+                }}
+              >
+                {grup.etiket}
+              </button>
+            ))}
           </div>
-          <span class="rozet beyaz">{cinsiyetAd} WHO Referansı</span>
         </div>
-        <p style={{ fontSize: '15px', opacity: 0.95 }}>{seciliDonem.ozet}</p>
+
+        <div>
+          <p class="kucuk-etiket">2. Dönem Seçimi</p>
+          <div class="filtre-izgara" aria-label="Ay ve yaş seçimi">
+            {grupDonemleri.map((donem) => (
+              <button
+                key={donem.id}
+                type="button"
+                class={`filtre-btn alt ${donem.id === seciliDonem.id ? 'aktif' : ''}`}
+                onClick={() => onDonemSec(donem.id)}
+              >
+                {donem.kisaAd}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Kompakt Dönem Özet Kartı */}
+      <section class="kart kart-ozet" aria-live="polite">
+        <div class="kart-baslik">
+          <h2>{seciliDonem.baslik}</h2>
+          <span class="rozet">{seciliDonem.yasAraligi}</span>
+        </div>
+
+        <p class="soluk" style={{ fontSize: '14.5px' }}>
+          {seciliDonem.ozet}
+        </p>
 
         <div class="metrik-izgara">
           <div class="metrik-kutu">
             <span class="metrik-etiket">Günlük Uyku</span>
             <span class="metrik-deger rakam">{seciliDonem.uykuToplam}</span>
-            <span class="metrik-alt">{seciliDonem.gunduzUyku}</span>
+            <span class="metrik-alt">{kisaPencere(seciliDonem.gunduzUyku)}</span>
           </div>
           <div class="metrik-kutu">
-            <span class="metrik-etiket">Uyanıklık Süresi</span>
-            <span class="metrik-deger rakam">{seciliDonem.uyaniklikPenceresi}</span>
-            <span class="metrik-alt">İki uyku arası ideal pencere</span>
+            <span class="metrik-etiket">Uyanıklık</span>
+            <span class="metrik-deger rakam">{kisaPencere(seciliDonem.uyaniklikPenceresi)}</span>
+            <span class="metrik-alt">İki uyku arası</span>
           </div>
           <div class="metrik-kutu">
-            <span class="metrik-etiket">WHO Kilo ({cinsiyetAd})</span>
+            <span class="metrik-etiket">Kilo ({cinsiyetAd})</span>
             <span class="metrik-deger rakam">{who.kilo.p50} kg</span>
             <span class="metrik-alt rakam">
-              Normal: {who.kilo.p3}–{who.kilo.p97} kg ({digerAd}: {digerWho.kilo.p50} kg)
+              Normal: {who.kilo.p3}–{who.kilo.p97}
             </span>
           </div>
           <div class="metrik-kutu">
-            <span class="metrik-etiket">WHO Boy ({cinsiyetAd})</span>
+            <span class="metrik-etiket">Boy ({cinsiyetAd})</span>
             <span class="metrik-deger rakam">{who.boy.p50} cm</span>
             <span class="metrik-alt rakam">
-              Normal: {who.boy.p3}–{who.boy.p97} cm ({digerAd}: {digerWho.boy.p50} cm)
+              Normal: {who.boy.p3}–{who.boy.p97}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Beslenme & Büyüme Atağı / Baş Çevresi Notu */}
-      <div class="iki-sutun">
-        <article class="kart">
-          <div class="kart-baslik">
-            <h3>Beslenme &amp; Emzirme Özeti</h3>
-            <span class="rozet">Günlük Ritim</span>
-          </div>
-          <p>{seciliDonem.beslenmeOzet}</p>
-        </article>
-
-        {seciliDonem.buyumeAtakNotu ? (
-          <article class="kart kart-sicak">
-            <div class="kart-baslik">
-              <h3>Büyüme Atağı &amp; Geçiş Notu</h3>
-              <span class="rozet sicak">Geçici Dönem</span>
-            </div>
-            <p>{seciliDonem.buyumeAtakNotu}</p>
-          </article>
-        ) : (
-          <article class="kart">
-            <div class="kart-baslik">
-              <h3>WHO Baş Çevresi &amp; Ölçüm Bilgisi</h3>
-              <span class="rozet">{cinsiyetAd} Referans</span>
-            </div>
-            <p>
-              {who.basCevresi
-                ? `Bu dönemde ${cinsiyetAd.toLocaleLowerCase('tr-TR')} bebekler için WHO ortalama baş çevresi ${who.basCevresi.p50} cm (normal aralık: ${who.basCevresi.p3}–${who.basCevresi.p97} cm).`
-                : '2 yaş sonrasında boy ayakta ölçülür. Tek bir rakamdan çok çocuğun kendi büyüme eğrisinde istikrarlı ilerlemesi esastır.'}
-            </p>
-          </article>
+      {/* Kısa ve Net İç Sekmeler — Aşağı Uzamayan Tek Ekran Okuma */}
+      <div class="alt-sekmeler" role="tablist" aria-label="Dönem detay sekmeleri">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={etkinGorunum === 'ne-yapmali'}
+          class={etkinGorunum === 'ne-yapmali' ? 'aktif' : ''}
+          onClick={() => setAltGorunum('ne-yapmali')}
+        >
+          Ne Yapmalı &amp; Oyun
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={etkinGorunum === 'beslenme-dikkat'}
+          class={etkinGorunum === 'beslenme-dikkat' ? 'aktif' : ''}
+          onClick={() => setAltGorunum('beslenme-dikkat')}
+        >
+          Beslenme &amp; Dikkat
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={etkinGorunum === 'neler-oluyor'}
+          class={etkinGorunum === 'neler-oluyor' ? 'aktif' : ''}
+          onClick={() => setAltGorunum('neler-oluyor')}
+        >
+          Neler Oluyor?
+        </button>
+        {atakGoster && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={etkinGorunum === 'atak'}
+            class={etkinGorunum === 'atak' ? 'aktif' : ''}
+            onClick={() => setAltGorunum('atak')}
+          >
+            Ataklar
+          </button>
         )}
       </div>
 
-      {/* Neler Oluyor? */}
-      <div class="uc-sutun">
-        <article class="kart">
-          <h3>Fiziksel &amp; Motor Gelişim</h3>
-          <ul class="liste">
-            {seciliDonem.motorGelisim.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </article>
-
-        <article class="kart">
-          <h3>Dil &amp; Bilişsel Gelişim</h3>
-          <ul class="liste">
-            {seciliDonem.dilBilissel.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </article>
-
-        <article class="kart">
-          <h3>Sosyal &amp; Duygusal Dünya</h3>
-          <ul class="liste">
-            {seciliDonem.sosyalDuygusal.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </article>
-      </div>
-
-      {/* Ne Yapmalı & Oyunlar */}
-      <div class="iki-sutun">
-        <article class="kart">
-          <div class="kart-baslik">
+      {/* Sekme 1: Ne Yapmalı & Oyunlar (Tek ekran!) */}
+      {etkinGorunum === 'ne-yapmali' && (
+        <div class="iki-sutun">
+          <article class="kart">
             <h3>Bu Dönemde Ne Yapmalı?</h3>
-            <span class="rozet basari">Ebeveyn Rehberi</span>
-          </div>
-          <ul class="liste">
-            {seciliDonem.neYapmali.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </article>
+            <ul class="liste">
+              {seciliDonem.neYapmali.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
 
-        <article class="kart">
-          <div class="kart-baslik">
-            <h3>Oyun &amp; Etkinlik Önerileri</h3>
-            <span class="rozet sicak">Yaşa Uygun</span>
-          </div>
-          <ul class="liste sicak">
-            {seciliDonem.oyunOnerileri.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </article>
-      </div>
-
-      {/* Dönemin Temel Gelişim İşaretleri (Salt Bilgi — CDC/AAP 75. Persentil) */}
-      <article class="kart">
-        <div class="kart-baslik">
-          <div>
-            <h3>Dönemin Öne Çıkan Gelişim Basamakları</h3>
-            <p class="soluk" style={{ fontSize: '13px' }}>
-              CDC &amp; AAP güncel 75. persentil rehberine göre bu dönemde sık gözlenen temel
-              kazanımlar:
-            </p>
-          </div>
-          <span class="rozet">CDC / AAP</span>
+          <article class="kart">
+            <h3>Oyun &amp; Etkinlik Fikirleri</h3>
+            <ul class="liste sicak">
+              {seciliDonem.oyunOnerileri.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
         </div>
-        <ul class="liste">
-          {seciliDonem.kontrolListesi.map((madde) => (
-            <li key={madde.id}>{madde.metin}</li>
-          ))}
-        </ul>
-      </article>
+      )}
 
-      {/* 0–14 Ay Zihinsel & Büyüme Atak Takvimi (Sadece bebeklik gruplarında göster) */}
-      {seciliDonem.ayOrta <= 15 && (
-        <section class="kart">
-          <div class="kart-baslik">
-            <div>
-              <h3>İlk 1 Yılda Büyüme &amp; Zihinsel Atak Haftaları</h3>
-              <p class="soluk" style={{ fontSize: '13px' }}>
-                Bebekler yeni bir beceri kazanmadan hemen önce birkaç gün daha huysuz, yapışkan ve
-                uykusuz olabilir — bu geçici bir gelişim sıçramasıdır.
+      {/* Sekme 2: Beslenme, Büyüme Atağı & Doktor Uyarısı (Tek ekran!) */}
+      {etkinGorunum === 'beslenme-dikkat' && (
+        <div class="iki-sutun">
+          <article class="kart">
+            <h3>Beslenme &amp; Emzirme</h3>
+            <p>{seciliDonem.beslenmeOzet}</p>
+            {who.basCevresi && (
+              <p class="soluk" style={{ fontSize: '13.5px' }}>
+                <strong>WHO Baş Çevresi ({cinsiyetAd}):</strong> Ortalama {who.basCevresi.p50} cm (
+                {who.basCevresi.p3}–{who.basCevresi.p97} cm)
               </p>
+            )}
+            {seciliDonem.buyumeAtakNotu && (
+              <p
+                style={{
+                  background: 'var(--sicak-acik)',
+                  color: 'var(--yazi)',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  fontSize: '13.5px',
+                }}
+              >
+                <strong>Geçiş Notu:</strong> {seciliDonem.buyumeAtakNotu}
+              </p>
+            )}
+          </article>
+
+          <article class="kart kart-uyari">
+            <h3>Ne Zaman Doktora Danışmalı?</h3>
+            <ul class="liste uyari">
+              {seciliDonem.dikkatEt.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      )}
+
+      {/* Sekme 3: Neler Oluyor? (Motor, Dil, Sosyal + CDC) */}
+      {etkinGorunum === 'neler-oluyor' && (
+        <div class="iki-sutun">
+          <article class="kart">
+            <h3>Fiziksel &amp; Motor</h3>
+            <ul class="liste">
+              {seciliDonem.motorGelisim.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="kart">
+            <h3>Dil &amp; Bilişsel</h3>
+            <ul class="liste">
+              {seciliDonem.dilBilissel.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="kart">
+            <h3>Sosyal &amp; Duygusal</h3>
+            <ul class="liste">
+              {seciliDonem.sosyalDuygusal.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="kart">
+            <div class="kart-baslik">
+              <h3>Temel Basamaklar</h3>
+              <span class="rozet">CDC / AAP</span>
             </div>
-            <span class="rozet sicak">8 Büyük Atak</span>
+            <ul class="liste">
+              {seciliDonem.kontrolListesi.map((madde) => (
+                <li key={madde.id}>{madde.metin}</li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      )}
+
+      {/* Sekme 4: İlk 1 Yıl Atak Haftaları */}
+      {etkinGorunum === 'atak' && atakGoster && (
+        <section class="kart">
+          <div>
+            <h3>İlk 1 Yılda Büyüme &amp; Zihinsel Atak Haftaları</h3>
+            <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
+              Yeni bir beceri öncesi birkaç gün süren huysuzluk ve sık emme geçici bir gelişim
+              sıçramasıdır.
+            </p>
           </div>
           <div class="atak-izgara">
             {BUYUME_ATAK_TAKVIMI.map((a) => (
@@ -242,8 +286,8 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
                     {a.ay}
                   </span>
                 </div>
-                <strong style={{ fontSize: '14px' }}>{a.baslik}</strong>
-                <p class="soluk" style={{ fontSize: '12.5px' }}>
+                <strong style={{ fontSize: '14.5px' }}>{a.baslik}</strong>
+                <p class="soluk" style={{ fontSize: '13px' }}>
                   {a.ipucu}
                 </p>
               </div>
@@ -252,30 +296,31 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
         </section>
       )}
 
-      {/* Dikkat Edilecekler */}
-      <article class="kart kart-uyari">
-        <div class="kart-baslik">
-          <h3>Ne Zaman Doktorla Paylaşmalı?</h3>
-          <span class="rozet uyari">Erken Değerlendirme</span>
-        </div>
-        <ul class="liste uyari">
-          {seciliDonem.dikkatEt.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
-      </article>
-
       {/* Önceki / Sonraki Dönem Geçişi */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
         {onceki ? (
-          <button type="button" class="dugme-ikincil" onClick={() => onDonemSec(onceki.id)}>
+          <button
+            type="button"
+            class="dugme-ikincil"
+            onClick={() => {
+              onDonemSec(onceki.id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             ← {onceki.kisaAd}
           </button>
         ) : (
           <span />
         )}
         {sonraki && (
-          <button type="button" class="dugme-ana" onClick={() => onDonemSec(sonraki.id)}>
+          <button
+            type="button"
+            class="dugme-ana"
+            onClick={() => {
+              onDonemSec(sonraki.id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             {sonraki.kisaAd} →
           </button>
         )}

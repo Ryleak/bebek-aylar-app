@@ -303,7 +303,8 @@ p {
   transform: scale(0.97);
 }
 
-.masaustu-sekme.aktif {
+.masaustu-sekme.aktif,
+.masaustu-sekme.aktif:hover {
   background: var(--ana);
   color: var(--ana-ust);
 }
@@ -381,6 +382,7 @@ p {
   box-shadow: var(--golge);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   min-width: 0;
   gap: 12px;
 }

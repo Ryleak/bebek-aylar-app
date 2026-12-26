@@ -10,21 +10,27 @@ import {
 } from '../veri/disSaglik';
 import { GECE_SSS, KAKA_RENK_REHBERI } from '../veri/ekBilgiler';
 import type { DisBilgisi } from '../veri/tipler';
+import { MaddeListesi } from './MaddeListesi';
+import { DisIkon, KontrolIkon, UyariKalkanIkon, YildizIkon } from './Simgeler';
 
-function disKonumuHesapla(dis: DisBilgisi): { cx: number; cy: number; rx: number; ry: number } {
+function disKonumuHesapla(dis: DisBilgisi): {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  aci: number;
+} {
   const aciDerece: Record<number, number> = { 1: 11, 2: 29, 3: 48, 4: 68, 5: 86 };
   const derece = aciDerece[dis.sira] ?? 45;
   const rad = (derece * Math.PI) / 180;
   const xYonu = dis.taraf === 'sol' ? -1 : 1;
 
-  const cx = 180 + xYonu * Math.sin(rad) * 122;
+  const cx = 180 + xYonu * Math.sin(rad) * 124;
   const cy = dis.cene === 'ust' ? 112 - Math.cos(rad) * 82 : 138 + Math.cos(rad) * 82;
-  return {
-    cx: Math.round(cx),
-    cy: Math.round(cy),
-    rx: dis.sira >= 4 ? 14 : 11.5,
-    ry: dis.sira >= 4 ? 12.5 : 13,
-  };
+  const w = dis.sira >= 4 ? 26 : dis.sira === 3 ? 21 : 22;
+  const h = dis.sira >= 4 ? 22 : 24;
+  const aci = dis.cene === 'ust' ? xYonu * (derece * 0.45) : -xYonu * (derece * 0.45);
+  return { cx: Math.round(cx), cy: Math.round(cy), w, h, aci: Math.round(aci) };
 }
 
 export function DisSaglikSekme(): JSX.Element {
@@ -34,8 +40,8 @@ export function DisSaglikSekme(): JSX.Element {
 
   return (
     <div class="bolum">
-      {/* 5 Kompakt Alt-Sekme — Her biri tek ekran */}
-      <div class="alt-sekmeler" role="tablist" aria-label="Diş ve sağlık sekmeleri">
+      {/* Editorial Alt Çizgili İç Sekmeler */}
+      <div class="ic-sekmeler" role="tablist" aria-label="Diş ve sağlık sekmeleri">
         <button
           type="button"
           role="tab"
@@ -87,11 +93,16 @@ export function DisSaglikSekme(): JSX.Element {
       {altBolum === 'harita' && (
         <>
           <section class="kart kart-ozet">
-            <div>
-              <h2>Süt Dişi Haritası (0–3 Yaş · 20 Diş)</h2>
-              <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
-                Herhangi bir dişe dokunarak ortalama çıkış ayını ve düşme yaşını inceleyin.
-              </p>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <DisIkon />
+              </span>
+              <div>
+                <h2>Süt Dişi Haritası (0–3 Yaş · 20 Diş)</h2>
+                <p class="soluk" style={{ fontSize: '14px', marginTop: '2px' }}>
+                  Herhangi bir dişe dokunarak ortalama çıkış ayını ve düşme yaşını inceleyin.
+                </p>
+              </div>
             </div>
 
             <div class="dis-harita-kapsayici">
@@ -102,24 +113,41 @@ export function DisSaglikSekme(): JSX.Element {
                   role="img"
                   aria-label="20 süt dişi çene haritası"
                 >
+                  {/* Yumuşak anatomik diş eti yayları */}
                   <path
-                    d="M52 114 C56 26, 304 26, 308 114"
+                    d="M48 114 C52 22, 308 22, 312 114"
                     fill="none"
                     stroke="var(--kiz-acik)"
-                    stroke-width="26"
+                    stroke-width="32"
                     stroke-linecap="round"
                   />
                   <path
-                    d="M52 136 C56 224, 304 224, 308 136"
+                    d="M48 136 C52 228, 308 228, 312 136"
                     fill="none"
                     stroke="var(--kiz-acik)"
-                    stroke-width="26"
+                    stroke-width="32"
                     stroke-linecap="round"
+                  />
+                  <path
+                    d="M54 114 C58 30, 302 30, 306 114"
+                    fill="none"
+                    stroke="var(--kiz)"
+                    stroke-opacity="0.16"
+                    stroke-width="2"
+                    stroke-dasharray="4 4"
+                  />
+                  <path
+                    d="M54 136 C58 220, 302 220, 306 136"
+                    fill="none"
+                    stroke="var(--kiz)"
+                    stroke-opacity="0.16"
+                    stroke-width="2"
+                    stroke-dasharray="4 4"
                   />
 
                   <text
                     x="180"
-                    y="96"
+                    y="98"
                     text-anchor="middle"
                     font-size="11.5"
                     font-weight="700"
@@ -129,7 +157,7 @@ export function DisSaglikSekme(): JSX.Element {
                   </text>
                   <text
                     x="180"
-                    y="162"
+                    y="160"
                     text-anchor="middle"
                     font-size="11.5"
                     font-weight="700"
@@ -139,8 +167,9 @@ export function DisSaglikSekme(): JSX.Element {
                   </text>
 
                   {SUT_DISLERI.map((dis) => {
-                    const { cx, cy, rx, ry } = disKonumuHesapla(dis);
+                    const { cx, cy, w, h, aci } = disKonumuHesapla(dis);
                     const secili = dis.id === seciliDis.id;
+                    const ilkDalga = dis.sira <= 2;
                     return (
                       <g
                         key={dis.id}
@@ -148,6 +177,7 @@ export function DisSaglikSekme(): JSX.Element {
                         role="button"
                         tabIndex={0}
                         aria-label={`${dis.ad} (${dis.cikisAyi})`}
+                        transform={`translate(${cx} ${cy}) rotate(${aci})`}
                         onClick={() => setSeciliDisId(dis.id)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -156,22 +186,38 @@ export function DisSaglikSekme(): JSX.Element {
                           }
                         }}
                       >
-                        <ellipse
-                          cx={cx}
-                          cy={cy}
-                          rx={rx}
-                          ry={ry}
-                          fill={secili ? 'var(--ana)' : 'var(--yuz)'}
-                          stroke={secili ? 'var(--sicak)' : 'var(--cizgi)'}
-                          stroke-width={secili ? 3 : 1.8}
+                        <rect
+                          x={-w / 2}
+                          y={-h / 2}
+                          width={w}
+                          height={h}
+                          rx={dis.sira >= 4 ? 7 : 9}
+                          fill={
+                            secili
+                              ? 'var(--ana)'
+                              : ilkDalga
+                                ? 'var(--yuz)'
+                                : 'var(--yuz2)'
+                          }
+                          stroke={secili ? 'var(--sicak)' : ilkDalga ? 'var(--ana)' : 'var(--cizgi)'}
+                          stroke-width={secili ? 2.8 : 1.6}
                         />
+                        {dis.sira >= 4 && !secili && (
+                          <path
+                            d="M-5 0h10M0 -4v8"
+                            stroke="var(--cizgi)"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                          />
+                        )}
                         <text
-                          x={cx}
-                          y={cy + 4}
+                          x="0"
+                          y="4"
                           text-anchor="middle"
-                          font-size="10"
-                          font-weight="700"
+                          font-size="10.5"
+                          font-weight="800"
                           fill={secili ? '#ffffff' : 'var(--yazi)'}
+                          transform={`rotate(${-aci})`}
                         >
                           {dis.sira}
                         </text>
@@ -180,28 +226,37 @@ export function DisSaglikSekme(): JSX.Element {
                   })}
                 </svg>
                 <p class="soluk" style={{ textAlign: 'center', fontSize: '12px' }}>
-                  1: Orta Kesici · 2: Yan Kesici · 3: Köpek · 4: 1. Azı · 5: 2. Azı
+                  1–2: Kesiciler (6–16 ay) · 3: Köpek (16–23 ay) · 4–5: Azılar (13–33 ay)
                 </p>
               </div>
 
               <div class="dis-aciklama-kutu" aria-live="polite">
-                <div class="kart-baslik">
+                <div class="kart-ust">
                   <h3>{seciliDis.ad}</h3>
                   <span class="rozet rakam">{seciliDis.cikisAyi}</span>
                 </div>
                 <p class="soluk" style={{ fontSize: '14px' }}>
-                  <strong>Düşme Yaşı:</strong> {seciliDis.dusmeYasi}
+                  <strong>Düşme / Değişim Yaşı:</strong> {seciliDis.dusmeYasi}
                 </p>
                 <p style={{ fontSize: '14.5px' }}>{seciliDis.aciklama}</p>
+                <p class="soluk" style={{ fontSize: '12.5px', paddingTop: '4px', borderTop: '1px solid var(--cizgi)' }}>
+                  <strong>7–4 Kuralı:</strong> Ortalama 7. ayda ilk 4 diş çıkar, ardından her 4 ayda
+                  yaklaşık 4 yeni diş gelir.
+                </p>
               </div>
             </div>
           </section>
 
           <section class="kart">
-            <h3>6–10 Yaş Kalıcı Dişler &amp; 6 Yaş Azısı</h3>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet sicak">
+                <YildizIkon />
+              </span>
+              <h3>6–10 Yaş Kalıcı Dişler &amp; 6 Yaş Azısı</h3>
+            </div>
             <div class="uc-sutun">
               {KALICI_DIS_DONEMLERI.map((k) => (
-                <div key={k.yas} class="atak-kart">
+                <div key={k.yas} class="mini-kart">
                   <strong>
                     {k.yas} · {k.disler}
                   </strong>
@@ -215,42 +270,46 @@ export function DisSaglikSekme(): JSX.Element {
         </>
       )}
 
-      {/* 2. DİŞ BELİRTİLERİ, RAHATLATMA & FIRÇALAMA */}
+      {/* 2. DİŞ BAKIMI */}
       {altBolum === 'bakim' && (
         <>
           <div class="iki-sutun">
             <article class="kart kart-ozet">
-              <h3>Gerçek Belirtiler &amp; Güvenli Rahatlatma</h3>
-              <ul class="liste">
-                {DIS_BELIRTILERI.gercek.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-                {DIS_BELIRTILERI.guvenliRahatlatma.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet basari">
+                  <KontrolIkon />
+                </span>
+                <h3>Gerçek Belirtiler &amp; Güvenli Rahatlatma</h3>
+              </div>
+              <MaddeListesi
+                maddeler={[...DIS_BELIRTILERI.gercek, ...DIS_BELIRTILERI.guvenliRahatlatma]}
+                numarali={false}
+              />
             </article>
 
             <article class="kart kart-uyari">
-              <h3>Yanlış Bilinenler &amp; Kaçınılacaklar</h3>
-              <ul class="liste uyari">
-                {DIS_BELIRTILERI.yanlisBilinen.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-                {DIS_BELIRTILERI.kacinilmasiGereken.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet uyari">
+                  <UyariKalkanIkon />
+                </span>
+                <h3>Yanlış Bilinenler &amp; Kaçınılacaklar</h3>
+              </div>
+              <MaddeListesi
+                maddeler={[...DIS_BELIRTILERI.yanlisBilinen, ...DIS_BELIRTILERI.kacinilmasiGereken]}
+                ton="uyari"
+                numarali={false}
+              />
             </article>
           </div>
 
           <article class="kart">
-            <h3>Yaşa Göre Diş Fırçalama Rehberi</h3>
-            <ul class="liste">
-              {DIS_BELIRTILERI.fircalama.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <DisIkon />
+              </span>
+              <h3>Yaşa Göre Diş Fırçalama Rehberi</h3>
+            </div>
+            <MaddeListesi maddeler={DIS_BELIRTILERI.fircalama} />
           </article>
         </>
       )}
@@ -270,15 +329,15 @@ export function DisSaglikSekme(): JSX.Element {
             {KAKA_RENK_REHBERI.map((k) => (
               <div
                 key={k.id}
-                class={k.durum === 'acil' ? 'kart kart-uyari' : 'atak-kart'}
-                style={{ padding: '14px', gap: '8px' }}
+                class={k.durum === 'acil' ? 'kart kart-uyari' : 'mini-kart'}
+                style={{ padding: '15px', gap: '8px' }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
                   <span
                     aria-hidden="true"
                     style={{
-                      width: '24px',
-                      height: '24px',
+                      width: '28px',
+                      height: '28px',
                       borderRadius: '999px',
                       background: k.renkKodu,
                       border: '2px solid var(--cizgi)',
@@ -307,18 +366,24 @@ export function DisSaglikSekme(): JSX.Element {
       {/* 4. AŞI TAKVİMİ */}
       {altBolum === 'asi' && (
         <section class="kart kart-ozet">
-          <div>
-            <h2>T.C. Sağlık Bakanlığı Güncel Aşı Takvimi</h2>
-            <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
-              Altılı Karma Aşı (DaBT-İPA-Hib-HepB) güncellemesi dahil ASM’lerde ücretsiz uygulanan
-              takvim.
-            </p>
+          <div class="kart-baslik-ikonlu">
+            <span class="ikon-rozet basari">
+              <KontrolIkon />
+            </span>
+            <div>
+              <h2>T.C. Sağlık Bakanlığı Güncel Aşı Takvimi</h2>
+              <p class="soluk" style={{ fontSize: '14px', marginTop: '2px' }}>
+                Altılı Karma Aşı (DaBT-İPA-Hib-HepB) güncellemesi dahil ASM’lerde ücretsiz uygulanan
+                takvim.
+              </p>
+            </div>
           </div>
 
-          <div class="zaman-cizelge">
+          <div class="akis-liste">
             {ASI_TAKVIMI.map((kayit) => (
-              <div key={kayit.id} class="zaman-satir">
-                <span class="zaman-saat" style={{ minWidth: '124px' }}>
+              <div key={kayit.id} class="akis-satir">
+                <span class="akis-nokta" aria-hidden="true" />
+                <span class="akis-saat" style={{ minWidth: '116px' }}>
                   {kayit.donem}
                 </span>
                 <div style={{ display: 'grid', gap: '3px' }}>
@@ -337,19 +402,20 @@ export function DisSaglikSekme(): JSX.Element {
         </section>
       )}
 
-      {/* 5. ACİL & EN ÇOK SORULANLAR */}
+      {/* 5. ACİL & SSS */}
       {altBolum === 'acil' && (
         <>
           <section class="kart kart-uyari">
-            <div class="kart-baslik">
-              <h2>Acil Kırmızı Bayraklar (Hemen Doktora / 112)</h2>
+            <div class="kart-ust">
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet uyari">
+                  <UyariKalkanIkon />
+                </span>
+                <h2>Acil Kırmızı Bayraklar (Hemen Doktora / 112)</h2>
+              </div>
               <span class="rozet uyari">Beklemeyin</span>
             </div>
-            <ul class="liste uyari">
-              {ACIL_KIRMIZI_BAYRAKLAR.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
+            <MaddeListesi maddeler={ACIL_KIRMIZI_BAYRAKLAR} ton="uyari" numarali={false} />
           </section>
 
           <section class="kart">

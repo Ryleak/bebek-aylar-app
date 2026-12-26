@@ -4,6 +4,8 @@ import { KIZ_ERKEK_FARKLARI, WHO_BUYUME_TABLOSU, whoReferansGetir } from '../ver
 import { EK_REHBERLER } from '../veri/disSaglik';
 import { BILIMSEL_KAYNAKLAR } from '../veri/ekBilgiler';
 import type { Cinsiyet } from '../veri/tipler';
+import { MaddeListesi } from './MaddeListesi';
+import { GrafikIkon, KontrolIkon, YildizIkon } from './Simgeler';
 
 interface Props {
   cinsiyet: Cinsiyet;
@@ -74,8 +76,8 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
 
   return (
     <div class="bolum">
-      {/* 3 Sade Alt-Sekme */}
-      <div class="alt-sekmeler" role="tablist" aria-label="Büyüme bölümleri">
+      {/* Editorial Alt Çizgili İç Sekmeler */}
+      <div class="ic-sekmeler" role="tablist" aria-label="Büyüme bölümleri">
         <button
           type="button"
           role="tab"
@@ -108,34 +110,39 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
       {/* 1. BOY & KİLO EĞRİSİ */}
       {altBolum === 'egri' && (
         <>
-          <section class="filtre-panel">
-            <p class="kucuk-etiket">Karşılaştırma Yaşı</p>
-            <div class="filtre-izgara">
-              {HIZLI_YAS_SECENEKLERI.map((a) => {
-                const etiket = WHO_BUYUME_TABLOSU.find((n) => n.ay === a)?.etiket ?? `${a}. Ay`;
-                return (
-                  <button
-                    key={a}
-                    type="button"
-                    class={`filtre-btn ${seciliAy === a ? 'aktif' : ''}`}
-                    onClick={() => setSeciliAy(a)}
-                  >
-                    {etiket}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <div class="filtre-satir" aria-label="Karşılaştırma yaşı">
+            <span class="filtre-etiket">Yaş:</span>
+            {HIZLI_YAS_SECENEKLERI.map((a) => {
+              const etiket = WHO_BUYUME_TABLOSU.find((n) => n.ay === a)?.etiket ?? `${a}. Ay`;
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  class={`ay-btn ${seciliAy === a ? 'aktif' : ''}`}
+                  onClick={() => setSeciliAy(a)}
+                >
+                  {etiket}
+                </button>
+              );
+            })}
+          </div>
 
           <section class="kart kart-ozet">
-            <div class="kart-baslik">
-              <h2>{seciliEtiket} · Kız ve Erkek WHO Değerleri</h2>
+            <div class="kart-ust">
+              <div class="kart-baslik-ikonlu">
+                <span class={`ikon-rozet ${cinsiyet}`}>
+                  <GrafikIkon />
+                </span>
+                <h2>{seciliEtiket} · Kız ve Erkek WHO Değerleri</h2>
+              </div>
               <span class="rozet">P50 (Normal P3–P97)</span>
             </div>
 
             <div class="iki-sutun">
-              <div class="metrik-kutu" style={{ borderLeft: '4px solid var(--kiz)', gap: '6px' }}>
-                <strong style={{ color: 'var(--kiz)', fontSize: '15px' }}>Kız · {seciliEtiket}</strong>
+              <div class="mini-kart" style={{ borderLeft: '4px solid var(--kiz)', gap: '6px' }}>
+                <strong style={{ color: 'var(--kiz)', fontSize: '15px' }}>
+                  Kız · {seciliEtiket}
+                </strong>
                 <p class="rakam" style={{ fontSize: '15px' }}>
                   <strong>Kilo:</strong> {kizRef.kilo.p50} kg{' '}
                   <span class="soluk">
@@ -155,7 +162,7 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
                 )}
               </div>
 
-              <div class="metrik-kutu" style={{ borderLeft: '4px solid var(--erkek)', gap: '6px' }}>
+              <div class="mini-kart" style={{ borderLeft: '4px solid var(--erkek)', gap: '6px' }}>
                 <strong style={{ color: 'var(--erkek)', fontSize: '15px' }}>
                   Erkek · {seciliEtiket}
                 </strong>
@@ -180,7 +187,7 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
             </div>
 
             <div style={{ display: 'grid', gap: '10px', marginTop: '4px' }}>
-              <div class="kart-baslik">
+              <div class="kart-ust">
                 <h3>
                   WHO Eğrisi ({cinsiyet === 'kiz' ? 'Kız' : 'Erkek'} ·{' '}
                   {yakinPlan ? '0–24 Ay' : '0–10 Yaş'})
@@ -337,10 +344,15 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
           </section>
 
           <section class="kart">
-            <h3>Kız ve Erkek Çocuklarda Gelişim Farkları</h3>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet sicak">
+                <YildizIkon />
+              </span>
+              <h3>Kız ve Erkek Çocuklarda Gelişim Farkları</h3>
+            </div>
             <div class="iki-sutun">
               {KIZ_ERKEK_FARKLARI.map((f) => (
-                <div key={f.donem} class="atak-kart">
+                <div key={f.donem} class="mini-kart">
                   <strong>{f.donem}</strong>
                   <p class="soluk" style={{ fontSize: '13.5px' }}>
                     {f.ozet}
@@ -359,22 +371,19 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
             {EK_REHBERLER.map((rehber) => (
               <article key={rehber.baslik} class="kart">
                 <h3>{rehber.baslik}</h3>
-                <ul class="liste">
-                  {rehber.maddeler.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
+                <MaddeListesi maddeler={rehber.maddeler} numarali={false} />
               </article>
             ))}
           </div>
 
           <section class="kart">
-            <h3>Bilimsel Kaynaklar &amp; Kılavuzlar</h3>
-            <ul class="liste">
-              {BILIMSEL_KAYNAKLAR.map((k) => (
-                <li key={k}>{k}</li>
-              ))}
-            </ul>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet basari">
+                <KontrolIkon />
+              </span>
+              <h3>Bilimsel Kaynaklar &amp; Kılavuzlar</h3>
+            </div>
+            <MaddeListesi maddeler={BILIMSEL_KAYNAKLAR} />
           </section>
         </>
       )}

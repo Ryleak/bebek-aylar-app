@@ -7,7 +7,8 @@ import {
   GAZ_POZISYONLARI,
   ILU_MASAJ_ADIMLARI,
 } from '../veri/aglamaGaz';
-import { GazPozisyonCizim } from './Simgeler';
+import { MaddeListesi } from './MaddeListesi';
+import { GazPozisyonCizim, KalpIkon, KontrolIkon, UyariKalkanIkon, YildizIkon } from './Simgeler';
 
 const KISA_AGLAMA_AD: Record<string, string> = {
   aclik: 'Açlık',
@@ -27,8 +28,8 @@ export function AglamaGazSekme(): JSX.Element {
 
   return (
     <div class="bolum">
-      {/* 4 Kompakt Alt-Sekme — Her biri tek ekran */}
-      <div class="alt-sekmeler" role="tablist" aria-label="Ağlama ve gaz sekmeleri">
+      {/* Editorial Alt Çizgili İç Sekmeler */}
+      <div class="ic-sekmeler" role="tablist" aria-label="Ağlama ve gaz sekmeleri">
         <button
           type="button"
           role="tab"
@@ -67,71 +68,73 @@ export function AglamaGazSekme(): JSX.Element {
         </button>
       </div>
 
-      {/* 1. NEDEN AĞLIYOR? — Kompakt haplar + anında üstte görünen cevap */}
+      {/* 1. NEDEN AĞLIYOR? */}
       {altBolum === 'aglama' && (
         <>
-          <section class="filtre-panel">
-            <p class="kucuk-etiket">Ağlama Türü Seçin</p>
-            <div class="aglama-secenekler" role="listbox" aria-label="Ağlama türleri">
-              {AGLAMA_COZUCU.map((tip) => {
-                const aktif = tip.id === secili.id;
-                const tehlike = tip.kategori === 'hastalik';
-                return (
-                  <button
-                    key={tip.id}
-                    type="button"
-                    role="option"
-                    aria-selected={aktif}
-                    class={`aglama-kart-btn ${aktif ? 'aktif' : ''} ${tehlike ? 'tehlike' : ''}`}
-                    onClick={() => setSeciliAglamaId(tip.id)}
-                  >
-                    {KISA_AGLAMA_AD[tip.id] ?? tip.baslik}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <div class="aglama-secenekler" role="listbox" aria-label="Ağlama türleri">
+            {AGLAMA_COZUCU.map((tip) => {
+              const aktif = tip.id === secili.id;
+              const tehlike = tip.kategori === 'hastalik';
+              return (
+                <button
+                  key={tip.id}
+                  type="button"
+                  role="option"
+                  aria-selected={aktif}
+                  class={`aglama-kart-btn ${aktif ? 'aktif' : ''} ${tehlike ? 'tehlike' : ''}`}
+                  onClick={() => setSeciliAglamaId(tip.id)}
+                >
+                  {KISA_AGLAMA_AD[tip.id] ?? tip.baslik}
+                </button>
+              );
+            })}
+          </div>
 
           <article
             class={`kart ${secili.kategori === 'hastalik' ? 'kart-uyari' : 'kart-ozet'}`}
             aria-live="polite"
           >
-            <div class="kart-baslik">
-              <h2>{secili.baslik}</h2>
+            <div class="kart-ust">
+              <div class="kart-baslik-ikonlu">
+                <span class={`ikon-rozet ${secili.kategori === 'hastalik' ? 'uyari' : ''}`}>
+                  {secili.kategori === 'hastalik' ? <UyariKalkanIkon /> : <KalpIkon />}
+                </span>
+                <h2>{secili.baslik}</h2>
+              </div>
               <span class={`rozet ${secili.kategori === 'hastalik' ? 'uyari' : ''}`}>
                 {secili.kisaIpucu}
               </span>
             </div>
 
-            <p>
-              <strong>Ses:</strong> {secili.sesOzelligi}
-            </p>
-            <p class="soluk">{secili.neAnlamaGelir}</p>
+            <div class="mini-kart">
+              <p style={{ fontSize: '14.5px' }}>
+                <strong>Ses: </strong>
+                {secili.sesOzelligi}
+              </p>
+              <p class="soluk" style={{ fontSize: '14px' }}>
+                {secili.neAnlamaGelir}
+              </p>
+            </div>
 
             <div class="iki-sutun">
               <div>
                 <h3 style={{ marginBottom: '8px' }}>Belirtiler</h3>
-                <ul class="liste">
-                  {secili.vucutDili.map((v) => (
-                    <li key={v}>{v}</li>
-                  ))}
-                </ul>
+                <MaddeListesi maddeler={secili.vucutDili} numarali={false} />
               </div>
               <div>
                 <h3 style={{ marginBottom: '8px' }}>Şimdi Ne Yapmalı?</h3>
-                <ul class={`liste ${secili.kategori === 'hastalik' ? 'uyari' : ''}`}>
-                  {secili.neYapmali.map((y) => (
-                    <li key={y}>{y}</li>
-                  ))}
-                </ul>
+                <MaddeListesi
+                  maddeler={secili.neYapmali}
+                  ton={secili.kategori === 'hastalik' ? 'uyari' : 'ana'}
+                />
               </div>
             </div>
 
             {secili.neZamanDoktor && (
               <p
                 style={{
-                  padding: '10px 12px',
-                  borderRadius: '10px',
+                  padding: '11px 13px',
+                  borderRadius: '12px',
                   background: 'var(--uyari-acik)',
                   color: 'var(--uyari)',
                   fontSize: '14px',
@@ -149,10 +152,15 @@ export function AglamaGazSekme(): JSX.Element {
       {altBolum === 'gaz' && (
         <>
           <section class="kart kart-ozet">
-            <h2>Gaz Çıkarma Ne Anlama Gelir?</h2>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <KalpIkon />
+              </span>
+              <h2>Gaz Çıkarma Ne Anlama Gelir?</h2>
+            </div>
             <div class="uc-sutun">
               {GAZ_NE_ANLAMA_GELIR.map((g) => (
-                <div key={g.baslik} class="atak-kart">
+                <div key={g.baslik} class="mini-kart">
                   <strong style={{ fontSize: '15px' }}>{g.baslik}</strong>
                   <p class="soluk" style={{ fontSize: '13.5px' }}>
                     {g.ozet}
@@ -163,20 +171,15 @@ export function AglamaGazSekme(): JSX.Element {
           </section>
 
           <section class="kart">
-            <h3>3 Etkili Gaz Çıkarma Pozisyonu</h3>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet sicak">
+                <KontrolIkon />
+              </span>
+              <h3>3 Etkili Gaz Çıkarma Pozisyonu</h3>
+            </div>
             <div class="uc-sutun">
               {GAZ_POZISYONLARI.map((poz) => (
-                <article
-                  key={poz.id}
-                  style={{
-                    border: '1px solid var(--cizgi)',
-                    borderRadius: '14px',
-                    padding: '14px',
-                    display: 'grid',
-                    gap: '10px',
-                    alignContent: 'start',
-                  }}
-                >
+                <article key={poz.id} class="mini-kart" style={{ gap: '10px', padding: '15px' }}>
                   <GazPozisyonCizim tip={poz.id} />
                   <div>
                     <strong style={{ fontSize: '15px', display: 'block' }}>{poz.ad}</strong>
@@ -184,11 +187,7 @@ export function AglamaGazSekme(): JSX.Element {
                       {poz.neZamanUygun}
                     </span>
                   </div>
-                  <ul class="liste">
-                    {poz.adimlar.map((adim) => (
-                      <li key={adim}>{adim}</li>
-                    ))}
-                  </ul>
+                  <MaddeListesi maddeler={poz.adimlar} />
                 </article>
               ))}
             </div>
@@ -199,16 +198,20 @@ export function AglamaGazSekme(): JSX.Element {
       {/* 3. ILU MASAJ & BİSİKLET */}
       {altBolum === 'masaj' && (
         <section class="kart kart-ozet">
-          <div>
-            <h2>“I Love U” (ILU) Karın Masajı &amp; Bisiklet Hareketi</h2>
-            <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
-              Beslenmeden en az 30 dk sonra, ılık ellerle saat yönünde (bağırsak akış yönü!) nazikçe
-              uygulayın.
-            </p>
+          <div class="kart-baslik-ikonlu">
+            <span class="ikon-rozet">
+              <YildizIkon />
+            </span>
+            <div>
+              <h2>“I Love U” (ILU) Karın Masajı &amp; Bisiklet</h2>
+              <p class="soluk" style={{ fontSize: '14px', marginTop: '2px' }}>
+                Beslenmeden en az 30 dk sonra, ılık ellerle saat yönünde nazikçe uygulayın.
+              </p>
+            </div>
           </div>
           <div class="iki-sutun">
             {ILU_MASAJ_ADIMLARI.map((adim) => (
-              <div key={adim.harf} class="atak-kart">
+              <div key={adim.harf} class="mini-kart">
                 <span class="ilu-harf">{adim.harf}</span>
                 <strong>{adim.baslik}</strong>
                 <p class="soluk" style={{ fontSize: '14px' }}>
@@ -224,7 +227,12 @@ export function AglamaGazSekme(): JSX.Element {
       {altBolum === 'kolik' && (
         <>
           <section class="kart kart-sicak">
-            <h2>Kolik Nedir? (3’ler Kuralı)</h2>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet sicak">
+                <KalpIkon />
+              </span>
+              <h2>Kolik Nedir? (3’ler Kuralı)</h2>
+            </div>
             <p>
               Sağlıklı ve iyi kilo alan bir bebekte genellikle akşam 18:00–23:00 saatlerinde
               başlayan, günde 3 saatten fazla, haftada 3 günden fazla ve 3 haftadan uzun süren
@@ -233,14 +241,16 @@ export function AglamaGazSekme(): JSX.Element {
           </section>
 
           <section class="kart">
-            <h3>Dr. Karp 5S Sakinleştirme Yöntemi</h3>
-            <ul class="liste sicak">
-              {BES_S_YONTEMI.map((item) => (
-                <li key={item.s}>
-                  <strong>{item.s}:</strong> {item.detay}
-                </li>
-              ))}
-            </ul>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <KontrolIkon />
+              </span>
+              <h3>Dr. Karp 5S Sakinleştirme Yöntemi</h3>
+            </div>
+            <MaddeListesi
+              maddeler={BES_S_YONTEMI.map((item) => `${item.s}: ${item.detay}`)}
+              ton="sicak"
+            />
           </section>
         </>
       )}

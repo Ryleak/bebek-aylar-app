@@ -21,6 +21,15 @@ import {
   TOG_GIYDIRME_REHBERI,
   YENIDOGAN_MIDE_BOYUTU,
 } from '../veri/ekBilgiler';
+import {
+  ACLIK_ISARETLERI,
+  AGLAMA_EGRISI,
+  BOGULMA_ILK_YARDIM,
+  ELLYN_SATTER_BESLENME,
+  HARVARD_SERVE_RETURN,
+  SESLERE_GORE_AGLAMA,
+  YAS_KRIZLERI,
+} from '../veri/krizVeIlkYardim';
 
 describe('Büyüme Rehberi veri ve hesaplama motoru', () => {
   it('doğum tarihinden tam ay sayısını doğru hesaplar', () => {
@@ -99,6 +108,13 @@ describe('Büyüme Rehberi veri ve hesaplama motoru', () => {
     expect(YENIDOGAN_MIDE_BOYUTU.length).toBe(4);
     expect(BEZ_MERDIVENI.length).toBe(4);
     expect(ATES_REHBERI.length).toBe(3);
+    expect(AGLAMA_EGRISI.length).toBe(8);
+    expect(ACLIK_ISARETLERI.length).toBe(3);
+    expect(SESLERE_GORE_AGLAMA.length).toBe(5);
+    expect(YAS_KRIZLERI.length).toBe(9);
+    expect(BOGULMA_ILK_YARDIM.birYasAlti.length).toBe(4);
+    expect(HARVARD_SERVE_RETURN.length).toBe(5);
+    expect(ELLYN_SATTER_BESLENME.length).toBe(3);
     expect(rehberdeAra('gaz').length).toBeGreaterThan(0);
     expect(rehberdeAra('10. ay').length).toBeGreaterThan(0);
     expect(rehberdeAra('bal').length).toBeGreaterThan(0);

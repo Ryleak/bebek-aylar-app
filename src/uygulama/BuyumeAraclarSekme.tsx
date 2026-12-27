@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { KIZ_ERKEK_FARKLARI, WHO_BUYUME_TABLOSU, whoReferansGetir } from '../veri/buyume';
 import { EK_REHBERLER } from '../veri/disSaglik';
 import { BILIMSEL_KAYNAKLAR } from '../veri/ekBilgiler';
+import { ELLYN_SATTER_BESLENME, HARVARD_SERVE_RETURN } from '../veri/krizVeIlkYardim';
 import type { Cinsiyet } from '../veri/tipler';
 import { MaddeListesi } from './MaddeListesi';
 import { GrafikIkon, KontrolIkon, YildizIkon } from './Simgeler';
@@ -364,9 +365,37 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
         </>
       )}
 
-      {/* 3. EK REHBERLER & BİLİMSEL KAYNAKLAR */}
+      {/* 3. EK REHBERLER & BİLİMSEL YAKLAŞIMLAR */}
       {altBolum === 'rehber' && (
         <>
+          <div class="iki-sutun">
+            <article class="kart">
+              <div class="kart-ust">
+                <div class="kart-baslik-ikonlu">
+                  <span class="ikon-rozet">
+                    <YildizIkon />
+                  </span>
+                  <h3>Servis ve Karşılık (Beyin Gelişimi)</h3>
+                </div>
+                <span class="rozet">Harvard · 5 Adım</span>
+              </div>
+              <MaddeListesi maddeler={HARVARD_SERVE_RETURN} />
+            </article>
+
+            <article class="kart kart-kum">
+              <div class="kart-ust">
+                <div class="kart-baslik-ikonlu">
+                  <span class="ikon-rozet sicak">
+                    <KontrolIkon />
+                  </span>
+                  <h3>Beslenmede İş Bölümü (İştahsızlığa Son)</h3>
+                </div>
+                <span class="rozet sicak">Ellyn Satter</span>
+              </div>
+              <MaddeListesi maddeler={ELLYN_SATTER_BESLENME} ton="sicak" numarali={false} />
+            </article>
+          </div>
+
           <div class="uc-sutun">
             {EK_REHBERLER.map((rehber) => (
               <article key={rehber.baslik} class="kart">
@@ -376,7 +405,7 @@ export function BuyumeAraclarSekme({ cinsiyet }: Props): JSX.Element {
             ))}
           </div>
 
-          <section class="kart">
+          <section class="kart kart-kum">
             <div class="kart-baslik-ikonlu">
               <span class="ikon-rozet basari">
                 <KontrolIkon />

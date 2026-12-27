@@ -223,9 +223,10 @@ export const GECE_SSS = [
 export const BILIMSEL_KAYNAKLAR = [
   'WHO Child Growth Standards (0–5 Yaş) & WHO Growth Reference (5–19 Yaş)',
   'CDC & AAP “Learn the Signs. Act Early.” Güncel Gelişim Basamakları (2022–2026)',
-  'AAP (American Academy of Pediatrics), NHS Start for Life & Raising Children Network Kılavuzları',
-  'T.C. Sağlık Bakanlığı Güncel Çocukluk Dönemi Bağışıklama (Aşı) Takvimi',
-  'Dr. Harvey Karp — 5S Sakinleştirme Yaklaşımı & AAPD Çocuk Diş Hekimliği Rehberi',
+  'T.C. Sağlık Bakanlığı Güncel Çocukluk Dönemi Bağışıklama (Aşı) Takvimi & ESPGHAN',
+  'NHS Start for Life, NICE, Raising Children Network & The Lullaby Trust (TOG & Güvenli Uyku)',
+  'ERC (Avrupa Resüsitasyon Konseyi) & Kızılhaç Bebek/Çocuk Boğulma İlk Yardım Kılavuzu',
+  'Harvard Center on the Developing Child (Serve & Return), Dr. Ronald Barr (PURPLE Crying), Dr. Dan Siegel (Bütün Beyinli Çocuk), Ellyn Satter Enstitüsü & Dr. Harvey Karp (5S)',
 ] as const;
 
 /** Oda sıcaklığına göre TOG uyku tulumu & giydirme rehberi (AAP & NHS) */

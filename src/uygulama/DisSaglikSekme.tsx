@@ -9,6 +9,7 @@ import {
   SUT_DISLERI,
 } from '../veri/disSaglik';
 import { ATES_REHBERI, GECE_SSS, KAKA_RENK_REHBERI } from '../veri/ekBilgiler';
+import { BOGULMA_ILK_YARDIM } from '../veri/krizVeIlkYardim';
 import type { DisBilgisi } from '../veri/tipler';
 import { MaddeListesi } from './MaddeListesi';
 import { DisIkon, KontrolIkon, UyariKalkanIkon, YildizIkon } from './Simgeler';
@@ -35,6 +36,7 @@ function disKonumuHesapla(dis: DisBilgisi): {
 
 export function DisSaglikSekme(): JSX.Element {
   const [altBolum, setAltBolum] = useState<'harita' | 'bakim' | 'kaka' | 'asi' | 'acil'>('harita');
+  const [acilAlt, setAcilAlt] = useState<'bogulma' | 'ates' | 'sss'>('bogulma');
   const [seciliDisId, setSeciliDisId] = useState<string>('alt-sol-1');
   const seciliDis = SUT_DISLERI.find((d) => d.id === seciliDisId) ?? SUT_DISLERI[14]!;
 
@@ -85,7 +87,7 @@ export function DisSaglikSekme(): JSX.Element {
           class={altBolum === 'acil' ? 'aktif' : ''}
           onClick={() => setAltBolum('acil')}
         >
-          Ateş, Acil &amp; SSS
+          İlk Yardım &amp; Acil
         </button>
       </div>
 
@@ -119,7 +121,6 @@ export function DisSaglikSekme(): JSX.Element {
                       <stop offset="100%" stop-color="#f1c0ce" />
                     </linearGradient>
                   </defs>
-                  {/* Yumuşak sıcak diş eti yayları */}
                   <path
                     d="M46 114 C50 20, 310 20, 314 114"
                     fill="none"
@@ -176,7 +177,6 @@ export function DisSaglikSekme(): JSX.Element {
                           }
                         }}
                       >
-                        {/* Mine gövdesi */}
                         <rect
                           x={-w / 2}
                           y={-h / 2}
@@ -187,7 +187,6 @@ export function DisSaglikSekme(): JSX.Element {
                           stroke={secili ? 'var(--sicak)' : ilkDalga ? 'var(--ana)' : '#d6cdc0'}
                           stroke-width={secili ? 2.8 : 1.7}
                         />
-                        {/* Parlak mine ışıltısı */}
                         {!secili && (
                           <rect
                             x={-w / 2 + 4}
@@ -393,66 +392,132 @@ export function DisSaglikSekme(): JSX.Element {
         </section>
       )}
 
-      {/* 5. ATEŞ EŞİKLERİ, ACİL BAYRAKLAR & SSS */}
+      {/* 5. İLK YARDIM, ATEŞ & ACİL (Tek Ekran 3'lü Filtre!) */}
       {altBolum === 'acil' && (
         <>
-          <section class="kart">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet sicak">
-                  <UyariKalkanIkon />
-                </span>
-                <h2>Yaşa Göre Ateş Eşikleri &amp; Güvenli Yaklaşım</h2>
-              </div>
-              <span class="rozet sicak">AAP Kılavuzu</span>
-            </div>
-            <div class="uc-sutun">
-              {ATES_REHBERI.map((a) => (
-                <div
-                  key={a.yas}
-                  class={a.seviye === 'acil' ? 'kart kart-uyari' : 'mini-kart'}
-                  style={{ padding: '15px', gap: '7px' }}
-                >
-                  <div class="kart-ust">
-                    <strong>{a.yas}</strong>
-                    <span class={`rozet ${a.seviye === 'acil' ? 'uyari' : a.seviye === 'uyari' ? 'sicak' : ''}`}>
-                      {a.esik}
+          <div class="filtre-satir" aria-label="İlk yardım ve acil alt seçimi">
+            <button
+              type="button"
+              class={`ay-btn ${acilAlt === 'bogulma' ? 'aktif' : ''}`}
+              onClick={() => setAcilAlt('bogulma')}
+            >
+              Boğulma İlk Yardımı
+            </button>
+            <button
+              type="button"
+              class={`ay-btn ${acilAlt === 'ates' ? 'aktif' : ''}`}
+              onClick={() => setAcilAlt('ates')}
+            >
+              Ateş &amp; Acil Bayraklar
+            </button>
+            <button
+              type="button"
+              class={`ay-btn ${acilAlt === 'sss' ? 'aktif' : ''}`}
+              onClick={() => setAcilAlt('sss')}
+            >
+              Kritik Sorular (SSS)
+            </button>
+          </div>
+
+          {acilAlt === 'bogulma' && (
+            <>
+              <section class="kart kart-sicak">
+                <div class="kart-ust">
+                  <div class="kart-baslik-ikonlu">
+                    <span class="ikon-rozet uyari">
+                      <UyariKalkanIkon />
                     </span>
+                    <h2>Öğürme (Gagging) vs Boğulma (Choking) Farkı</h2>
                   </div>
-                  <p class="soluk" style={{ fontSize: '13.5px' }}>
-                    {a.neYapmali}
-                  </p>
+                  <span class="rozet uyari">ERC / Kızılhaç</span>
                 </div>
-              ))}
-            </div>
-          </section>
+                <MaddeListesi
+                  maddeler={BOGULMA_ILK_YARDIM.ogurmeVsBogulma}
+                  ton="uyari"
+                  numarali={false}
+                />
+              </section>
 
-          <section class="kart kart-uyari">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet uyari">
-                  <UyariKalkanIkon />
-                </span>
-                <h3>Acil Kırmızı Bayraklar (Hemen Doktora / 112)</h3>
+              <div class="iki-sutun">
+                <article class="kart kart-uyari">
+                  <div class="kart-ust">
+                    <h3>1 Yaş Altı Bebek (0–12 Ay)</h3>
+                    <span class="rozet uyari">5 Sırt + 5 Göğüs</span>
+                  </div>
+                  <MaddeListesi maddeler={BOGULMA_ILK_YARDIM.birYasAlti} ton="uyari" />
+                </article>
+
+                <article class="kart">
+                  <div class="kart-ust">
+                    <h3>1 Yaş Üstü Çocuk (1–10 Yaş)</h3>
+                    <span class="rozet sicak">5 Sırt + 5 Heimlich</span>
+                  </div>
+                  <MaddeListesi maddeler={BOGULMA_ILK_YARDIM.birYasUstu} ton="sicak" />
+                </article>
               </div>
-              <span class="rozet uyari">Beklemeyin</span>
-            </div>
-            <MaddeListesi maddeler={ACIL_KIRMIZI_BAYRAKLAR} ton="uyari" numarali={false} />
-          </section>
+            </>
+          )}
 
-          <section class="kart kart-kum">
-            <h3>Ebeveynlerin En Çok Sorduğu Kritik Sorular</h3>
-            <div style={{ display: 'grid', gap: '8px' }}>
-              {GECE_SSS.map((item) => (
-                <details key={item.soru} class="sss-kutu" style={{ background: 'var(--yuz)' }}>
-                  <summary>{item.soru}</summary>
-                  <p class="soluk" style={{ fontSize: '14.5px', marginTop: '10px' }}>
-                    {item.cevap}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </section>
+          {acilAlt === 'ates' && (
+            <>
+              <section class="kart">
+                <div class="kart-ust">
+                  <div class="kart-baslik-ikonlu">
+                    <span class="ikon-rozet sicak">
+                      <UyariKalkanIkon />
+                    </span>
+                    <h2>Yaşa Göre Ateş Eşikleri &amp; Güvenli Yaklaşım</h2>
+                  </div>
+                  <span class="rozet sicak">AAP Kılavuzu</span>
+                </div>
+                <div class="uc-sutun">
+                  {ATES_REHBERI.map((a) => (
+                    <div
+                      key={a.yas}
+                      class={a.seviye === 'acil' ? 'kart kart-uyari' : 'mini-kart'}
+                      style={{ padding: '15px', gap: '7px' }}
+                    >
+                      <div class="kart-ust">
+                        <strong>{a.yas}</strong>
+                        <span
+                          class={`rozet ${a.seviye === 'acil' ? 'uyari' : a.seviye === 'uyari' ? 'sicak' : ''}`}
+                        >
+                          {a.esik}
+                        </span>
+                      </div>
+                      <p class="soluk" style={{ fontSize: '13.5px' }}>
+                        {a.neYapmali}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section class="kart kart-uyari">
+                <div class="kart-ust">
+                  <h3>Acil Kırmızı Bayraklar (Hemen Doktora / 112)</h3>
+                  <span class="rozet uyari">Beklemeyin</span>
+                </div>
+                <MaddeListesi maddeler={ACIL_KIRMIZI_BAYRAKLAR} ton="uyari" numarali={false} />
+              </section>
+            </>
+          )}
+
+          {acilAlt === 'sss' && (
+            <section class="kart kart-kum">
+              <h2>Ebeveynlerin En Çok Sorduğu Kritik Sorular</h2>
+              <div style={{ display: 'grid', gap: '8px' }}>
+                {GECE_SSS.map((item) => (
+                  <details key={item.soru} class="sss-kutu" style={{ background: 'var(--yuz)' }}>
+                    <summary>{item.soru}</summary>
+                    <p class="soluk" style={{ fontSize: '14.5px', marginTop: '10px' }}>
+                      {item.cevap}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
     </div>

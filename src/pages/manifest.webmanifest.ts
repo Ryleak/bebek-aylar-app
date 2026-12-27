@@ -11,8 +11,8 @@ export const GET: APIRoute = () => {
     start_url: yol(),
     scope: yol(),
     display: 'standalone',
-    background_color: '#f6f5f0',
-    theme_color: '#0f766e',
+    background_color: '#fbf8f3',
+    theme_color: '#2f5d50',
     icons: [
       {
         src: yol('ikon.svg'),

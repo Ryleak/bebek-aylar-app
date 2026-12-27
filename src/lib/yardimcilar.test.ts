@@ -12,10 +12,14 @@ import { GELISIM_DONEMLERI } from '../veri/donemler';
 import { SUT_DISLERI } from '../veri/disSaglik';
 import {
   ANNE_SUTU_SAKLAMA,
+  ATES_REHBERI,
+  BEZ_MERDIVENI,
   BUYUME_ATAK_TAKVIMI,
   GECE_SSS,
   GUVENLI_GIDA_SUNUM,
   KAKA_RENK_REHBERI,
+  TOG_GIYDIRME_REHBERI,
+  YENIDOGAN_MIDE_BOYUTU,
 } from '../veri/ekBilgiler';
 
 describe('Büyüme Rehberi veri ve hesaplama motoru', () => {
@@ -91,6 +95,10 @@ describe('Büyüme Rehberi veri ve hesaplama motoru', () => {
     expect(KAKA_RENK_REHBERI.some((k) => k.durum === 'acil')).toBe(true);
     expect(BUYUME_ATAK_TAKVIMI.length).toBe(8);
     expect(GECE_SSS.length).toBeGreaterThanOrEqual(5);
+    expect(TOG_GIYDIRME_REHBERI.length).toBe(4);
+    expect(YENIDOGAN_MIDE_BOYUTU.length).toBe(4);
+    expect(BEZ_MERDIVENI.length).toBe(4);
+    expect(ATES_REHBERI.length).toBe(3);
     expect(rehberdeAra('gaz').length).toBeGreaterThan(0);
     expect(rehberdeAra('10. ay').length).toBeGreaterThan(0);
     expect(rehberdeAra('bal').length).toBeGreaterThan(0);

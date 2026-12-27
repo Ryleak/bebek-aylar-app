@@ -48,7 +48,7 @@ export function Uygulama(): JSX.Element {
     setKoyuTema(yeni);
     document.documentElement.dataset.tema = yeni ? 'koyu' : 'acik';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', yeni ? '#11151a' : '#f6f5f0');
+    if (meta) meta.setAttribute('content', yeni ? '#151412' : '#fbf8f3');
     try {
       localStorage.setItem(UYGULAMA.temaAnahtar, yeni ? 'koyu' : 'acik');
     } catch {

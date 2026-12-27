@@ -91,7 +91,7 @@ export function AglamaGazSekme(): JSX.Element {
           </div>
 
           <article
-            class={`kart ${secili.kategori === 'hastalik' ? 'kart-uyari' : 'kart-ozet'}`}
+            class={`kart ${secili.kategori === 'hastalik' ? 'kart-uyari' : ''}`}
             aria-live="polite"
           >
             <div class="kart-ust">

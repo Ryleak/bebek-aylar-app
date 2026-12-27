@@ -6,8 +6,16 @@ import {
   UYKU_EVRELERI,
   gunlukUykuCizelgesiOlustur,
 } from '../veri/uykuBeslenme';
-import { ANNE_SUTU_SAKLAMA, GUVENLI_GIDA_SUNUM, TEMEL_ALERJENLER } from '../veri/ekBilgiler';
+import {
+  ANNE_SUTU_SAKLAMA,
+  BEZ_MERDIVENI,
+  GUVENLI_GIDA_SUNUM,
+  TEMEL_ALERJENLER,
+  TOG_GIYDIRME_REHBERI,
+  YENIDOGAN_MIDE_BOYUTU,
+} from '../veri/ekBilgiler';
 import { ayaGoreUykuEvresiId } from '../lib/yardimcilar';
+import { GunlukUykuSeridi } from './Cizimler';
 import { MaddeListesi } from './MaddeListesi';
 import {
   DamlaIkon,
@@ -25,7 +33,7 @@ interface Props {
 const UYANIS_SECENEKLERI = ['06:30', '07:00', '07:30', '08:00', '08:30'] as const;
 
 export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
-  const [altBolum, setAltBolum] = useState<'uyku' | 'guvenli' | 'beslenme' | 'saklama'>('uyku');
+  const [altBolum, setAltBolum] = useState<'uyku' | 'tog' | 'beslenme' | 'olcu' | 'kesim'>('uyku');
   const [seciliUykuId, setSeciliUykuId] = useState<string>(() => ayaGoreUykuEvresiId(seciliAy));
   const [uyanisSaati, setUyanisSaati] = useState<string>('07:00');
   const [seciliBeslenmeId, setSeciliBeslenmeId] = useState<string>('0-6-ay');
@@ -37,7 +45,7 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
 
   return (
     <div class="bolum">
-      {/* Editorial Alt Çizgili İç Sekmeler */}
+      {/* 5 Net Editoryal İç Sekme — Derin detay, sıfır uzun kaydırma */}
       <div class="ic-sekmeler" role="tablist" aria-label="Uyku ve beslenme sekmeleri">
         <button
           type="button"
@@ -51,11 +59,11 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
         <button
           type="button"
           role="tab"
-          aria-selected={altBolum === 'guvenli'}
-          class={altBolum === 'guvenli' ? 'aktif' : ''}
-          onClick={() => setAltBolum('guvenli')}
+          aria-selected={altBolum === 'tog'}
+          class={altBolum === 'tog' ? 'aktif' : ''}
+          onClick={() => setAltBolum('tog')}
         >
-          Süreler &amp; Güvenlik
+          TOG &amp; Güvenli Uyku
         </button>
         <button
           type="button"
@@ -69,15 +77,24 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
         <button
           type="button"
           role="tab"
-          aria-selected={altBolum === 'saklama'}
-          class={altBolum === 'saklama' ? 'aktif' : ''}
-          onClick={() => setAltBolum('saklama')}
+          aria-selected={altBolum === 'olcu'}
+          class={altBolum === 'olcu' ? 'aktif' : ''}
+          onClick={() => setAltBolum('olcu')}
         >
-          Anne Sütü &amp; Kesim
+          Mide, Bez &amp; Süt
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={altBolum === 'kesim'}
+          class={altBolum === 'kesim' ? 'aktif' : ''}
+          onClick={() => setAltBolum('kesim')}
+        >
+          Güvenli Kesim
         </button>
       </div>
 
-      {/* 1. UYKU SAATLERİ */}
+      {/* 1. UYKU SAATLERİ + 24 SAATLİK GÖRSEL ŞERİT */}
       {altBolum === 'uyku' && (
         <>
           <section class="filtre-blok">
@@ -110,7 +127,7 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
             </div>
           </section>
 
-          <section class="kart kart-ozet">
+          <section class="kart">
             <div class="kart-ust">
               <div class="kart-baslik-ikonlu">
                 <span class="ikon-rozet mor">
@@ -122,6 +139,12 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
                 {aktifUyku.toplamSaatMin}–{aktifUyku.toplamSaatMax} saat / gün
               </span>
             </div>
+
+            <GunlukUykuSeridi
+              toplamMin={aktifUyku.toplamSaatMin}
+              toplamMax={aktifUyku.toplamSaatMax}
+              gunduzSayisi={aktifUyku.gunduzUykulariDakika.length}
+            />
 
             <div class="akis-liste">
               {cizelge.map((adim, idx) => (
@@ -143,47 +166,80 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
         </>
       )}
 
-      {/* 2. 0–10 YAŞ UYKU SÜRELERİ & GÜVENLİ UYKU */}
-      {altBolum === 'guvenli' && (
-        <div class="iki-sutun">
-          <section class="kart kart-ozet">
-            <div class="kart-baslik-ikonlu">
-              <span class="ikon-rozet mor">
-                <UykuIkon />
-              </span>
-              <h2>0–10 Yaş Uyku İhtiyacı</h2>
+      {/* 2. ODA SICAKLIĞI, TOG GİYDİRME & GÜVENLİ UYKU */}
+      {altBolum === 'tog' && (
+        <>
+          <section class="kart">
+            <div class="kart-ust">
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet sicak">
+                  <UykuIkon />
+                </span>
+                <div>
+                  <h2>Oda Sıcaklığı &amp; TOG Uyku Tulumu Rehberi</h2>
+                  <p class="soluk" style={{ fontSize: '13.5px', marginTop: '2px' }}>
+                    AAP kuralı: Yetişkinden en fazla +1 kat; el-ayak değil ense/göğüs sıcaklığı
+                    kontrol edilir.
+                  </p>
+                </div>
+              </div>
+              <span class="rozet basari">İdeal: 20–22°C</span>
             </div>
-            <div class="uyku-bar-liste">
-              {UYKU_EVRELERI.map((u) => {
-                const ort = (u.toplamSaatMin + u.toplamSaatMax) / 2;
-                const yuzde = Math.round((ort / 17) * 100);
-                return (
-                  <div key={u.id} class="uyku-bar-satir">
-                    <div class="uyku-bar-ust">
-                      <span>{u.yasEtiket.split('(')[0]?.trim()}</span>
-                      <span class="rakam" style={{ color: 'var(--ana-yazi)' }}>
-                        {u.toplamSaatMin}–{u.toplamSaatMax} saat
-                      </span>
-                    </div>
-                    <div class="uyku-bar-iz">
-                      <div class="uyku-bar-dolgu" style={{ width: `${yuzde}%` }} />
-                    </div>
+
+            <div class="metrik-izgara">
+              {TOG_GIYDIRME_REHBERI.map((t) => (
+                <div key={t.sicaklik} class="metrik-kutu" style={{ gap: '6px' }}>
+                  <div class="kart-ust">
+                    <span class="metrik-etiket">{t.durum}</span>
+                    <span class="rozet rakam">{t.tog}</span>
                   </div>
-                );
-              })}
+                  <span class="metrik-deger rakam">{t.sicaklik}</span>
+                  <span class="metrik-alt">{t.giyim}</span>
+                </div>
+              ))}
             </div>
           </section>
 
-          <article class="kart kart-sicak">
-            <div class="kart-baslik-ikonlu">
-              <span class="ikon-rozet sicak">
-                <UyariKalkanIkon />
-              </span>
-              <h2>Güvenli Uyku Kuralları (İlk 1 Yaş)</h2>
-            </div>
-            <MaddeListesi maddeler={GUVENLI_UYKU_KURALLARI} ton="sicak" />
-          </article>
-        </div>
+          <div class="iki-sutun">
+            <article class="kart kart-kum">
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet mor">
+                  <UykuIkon />
+                </span>
+                <h3>0–10 Yaş Uyku Süreleri</h3>
+              </div>
+              <div class="uyku-bar-liste">
+                {UYKU_EVRELERI.map((u) => {
+                  const ort = (u.toplamSaatMin + u.toplamSaatMax) / 2;
+                  const yuzde = Math.round((ort / 17) * 100);
+                  return (
+                    <div key={u.id} class="uyku-bar-satir">
+                      <div class="uyku-bar-ust">
+                        <span>{u.yasEtiket.split('(')[0]?.trim()}</span>
+                        <span class="rakam" style={{ color: 'var(--ana-yazi)' }}>
+                          {u.toplamSaatMin}–{u.toplamSaatMax} sa
+                        </span>
+                      </div>
+                      <div class="uyku-bar-iz">
+                        <div class="uyku-bar-dolgu" style={{ width: `${yuzde}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+
+            <article class="kart kart-sicak">
+              <div class="kart-baslik-ikonlu">
+                <span class="ikon-rozet sicak">
+                  <UyariKalkanIkon />
+                </span>
+                <h3>Güvenli Uyku Altın Kuralları (İlk 1 Yaş)</h3>
+              </div>
+              <MaddeListesi maddeler={GUVENLI_UYKU_KURALLARI} ton="sicak" />
+            </article>
+          </div>
+        </>
       )}
 
       {/* 3. EMZİRME & YEMEK EVRELERİ */}
@@ -203,7 +259,7 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
             ))}
           </div>
 
-          <section class="kart kart-ozet">
+          <section class="kart">
             <div class="kart-ust">
               <div class="kart-baslik-ikonlu">
                 <span class="ikon-rozet">
@@ -255,39 +311,105 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
         </>
       )}
 
-      {/* 4. ANNE SÜTÜ SAKLAMA & GÜVENLİ KESİM */}
-      {altBolum === 'saklama' && (
+      {/* 4. YENİDOĞAN MİDE BOYUTU, BEZ MERDİVENİ & ANNE SÜTÜ 4-4-6 */}
+      {altBolum === 'olcu' && (
         <>
-          <section class="kart kart-ozet">
+          <section class="kart">
             <div class="kart-ust">
               <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet basari">
+                <span class="ikon-rozet sicak">
                   <DamlaIkon />
                 </span>
-                <h2>Anne Sütü Saklama Süreleri (4–4–6 Kuralı)</h2>
+                <div>
+                  <h2>Yenidoğan Mide Boyutu &amp; Öğün Miktarı</h2>
+                  <p class="soluk" style={{ fontSize: '13.5px', marginTop: '2px' }}>
+                    İlk günlerde bebeğin midesi bir kiraz kadardır — az miktar süt tamamen yeterlidir.
+                  </p>
+                </div>
               </div>
-              <span class="rozet basari">AAP / CDC</span>
             </div>
-            <div class="metrik-izgara">
-              {ANNE_SUTU_SAKLAMA.map((s) => (
-                <div key={s.ortam} class="metrik-kutu" style={{ gap: '4px' }}>
-                  <span class="metrik-etiket">{s.ortam}</span>
-                  <span class="metrik-deger rakam" style={{ fontSize: '16px', color: 'var(--ana-yazi)' }}>
-                    {s.tazeSut}
-                  </span>
-                  <span class="metrik-alt">{s.sicaklik}</span>
-                  <span class="metrik-alt">Çözülmüş: {s.cozulmusSut}</span>
+
+            <div class="mide-izgara">
+              {YENIDOGAN_MIDE_BOYUTU.map((m) => (
+                <div key={m.donem} class="mide-kart">
+                  <span class="metrik-etiket">{m.donem}</span>
+                  <div class="mide-daire-alan">
+                    <span
+                      class="mide-daire"
+                      aria-hidden="true"
+                      style={{ width: `${m.capPx}px`, height: `${m.capPx}px` }}
+                    />
+                    <div>
+                      <strong style={{ display: 'block', fontSize: '15px' }}>{m.benzetme}</strong>
+                      <span class="rakam" style={{ fontSize: '13px', color: 'var(--ana-yazi)', fontWeight: 700 }}>
+                        {m.miktar}
+                      </span>
+                    </div>
+                  </div>
+                  <p class="soluk" style={{ fontSize: '12.5px' }}>
+                    {m.not}
+                  </p>
                 </div>
               ))}
             </div>
           </section>
 
+          <div class="iki-sutun">
+            <section class="kart kart-kum">
+              <h3>İlk Hafta Islak &amp; Kirli Bez Merdiveni</h3>
+              <div class="akis-liste">
+                {BEZ_MERDIVENI.map((b) => (
+                  <div key={b.gun} class="akis-satir" style={{ background: 'var(--yuz)' }}>
+                    <span class="akis-nokta" aria-hidden="true" />
+                    <span class="akis-saat">{b.gun}</span>
+                    <div style={{ fontSize: '13.5px' }}>
+                      <strong>{b.islak}</strong>
+                      <p class="soluk" style={{ fontSize: '12.5px' }}>
+                        {b.kaka}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section class="kart">
+              <div class="kart-ust">
+                <h3>Anne Sütü Saklama (4–4–6 Kuralı)</h3>
+                <span class="rozet basari">AAP / CDC</span>
+              </div>
+              <div style={{ display: 'grid', gap: '9px' }}>
+                {ANNE_SUTU_SAKLAMA.map((s) => (
+                  <div key={s.ortam} class="mini-kart">
+                    <div class="kart-ust">
+                      <strong>{s.ortam}</strong>
+                      <span class="rozet rakam">{s.tazeSut}</span>
+                    </div>
+                    <p class="soluk" style={{ fontSize: '12.5px' }}>
+                      {s.sicaklik} · Çözülmüş: {s.cozulmusSut}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </>
+      )}
+
+      {/* 5. EK GIDA GÜVENLİ KESİM & 8 ALERJEN */}
+      {altBolum === 'kesim' && (
+        <>
           <section class="kart">
             <div class="kart-baslik-ikonlu">
               <span class="ikon-rozet sicak">
                 <YildizIkon />
               </span>
-              <h3>Güvenli Kesim &amp; Sunum (6–12 Ay)</h3>
+              <div>
+                <h2>Ek Gıdada Güvenli Kesim &amp; Sunum (6–12 Ay)</h2>
+                <p class="soluk" style={{ fontSize: '13.5px', marginTop: '2px' }}>
+                  Boğulma riskini önlemek için kritik besinlerin yaşa göre güvenli kesim şekilleri.
+                </p>
+              </div>
             </div>
             <div class="iki-sutun">
               {GUVENLI_GIDA_SUNUM.map((g) => (
@@ -307,22 +429,24 @@ export function UykuBeslenmeSekme({ seciliAy }: Props): JSX.Element {
             </div>
           </section>
 
-          <details class="sss-kutu">
-            <summary>8 Temel Alerjen Listesi (6. Aydan İtibaren, Tek Tek &amp; Gündüz)</summary>
-            <div class="mini-izgara" style={{ marginTop: '12px' }}>
+          <section class="kart kart-kum">
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet basari">
+                <KontrolIkon />
+              </span>
+              <h3>8 Temel Alerjen (6. Aydan İtibaren, Tek Tek &amp; Gündüz)</h3>
+            </div>
+            <div class="mini-izgara">
               {TEMEL_ALERJENLER.map((a) => (
                 <div key={a.id} class="mini-kart" style={{ background: 'var(--yuz)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <KontrolIkon boyut={15} />
-                    <strong>{a.ad}</strong>
-                  </div>
+                  <strong>{a.ad}</strong>
                   <span class="soluk" style={{ fontSize: '12.5px' }}>
                     {a.ipucu}
                   </span>
                 </div>
               ))}
             </div>
-          </details>
+          </section>
         </>
       )}
     </div>

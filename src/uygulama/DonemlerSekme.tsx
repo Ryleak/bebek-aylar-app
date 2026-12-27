@@ -4,6 +4,7 @@ import { EVRE_GRUPLARI, GELISIM_DONEMLERI } from '../veri/donemler';
 import { BUYUME_ATAK_TAKVIMI } from '../veri/ekBilgiler';
 import { whoReferansGetir } from '../veri/buyume';
 import type { Cinsiyet, EvreGrupId } from '../veri/tipler';
+import { EvreCizimi } from './Cizimler';
 import { MaddeListesi } from './MaddeListesi';
 import {
   CetvelIkon,
@@ -51,7 +52,7 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
 
   return (
     <div class="bolum">
-      {/* Kutusuz, Ferah 2 Kademeli Yaş & Ay Seçici */}
+      {/* Kutusuz, Ferah Yaş Grubu & Ay Seçici */}
       <section class="filtre-blok" aria-label="Yaş ve ay seçimi">
         <div class="faz-bar" role="tablist" aria-label="Yaş grupları">
           {EVRE_GRUPLARI.map((grup) => (
@@ -85,90 +86,98 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
         </div>
       </section>
 
-      {/* Dönem Özet Kartı — İkonlu & Renk Kodlu 4 Metrik */}
-      <section class="kart kart-ozet" aria-live="polite">
-        <div class="kart-ust">
-          <div>
-            <h2>{seciliDonem.baslik}</h2>
-            <p class="soluk" style={{ fontSize: '14.5px', marginTop: '4px' }}>
+      {/* Editoryal İllüstrasyonlu Hero Kartı + İnce Çizgili Metrik Şeridi */}
+      <section class="hero-kart" aria-live="polite">
+        <div class="hero-ust">
+          <div class="hero-metin">
+            <div class="hero-eyebrow">
+              <span class="rozet">{seciliDonem.yasAraligi}</span>
+              <div class="adim-oklar" aria-label="Önceki ve sonraki dönem">
+                <button
+                  type="button"
+                  class="ok-btn"
+                  disabled={!onceki}
+                  aria-label={onceki ? `Önceki: ${onceki.kisaAd}` : 'Önceki dönem yok'}
+                  onClick={() => onceki && onDonemSec(onceki.id)}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  class="ok-btn"
+                  disabled={!sonraki}
+                  aria-label={sonraki ? `Sonraki: ${sonraki.kisaAd}` : 'Sonraki dönem yok'}
+                  onClick={() => sonraki && onDonemSec(sonraki.id)}
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <h2 class="hero-baslik">{seciliDonem.baslik}</h2>
+            <p class="soluk" style={{ fontSize: '15px' }}>
               {seciliDonem.ozet}
             </p>
           </div>
-          <div class="adim-oklar" aria-label="Önceki ve sonraki dönem">
-            <span class="rozet">{seciliDonem.yasAraligi}</span>
-            <button
-              type="button"
-              class="ok-btn"
-              disabled={!onceki}
-              aria-label={onceki ? `Önceki: ${onceki.kisaAd}` : 'Önceki dönem yok'}
-              onClick={() => onceki && onDonemSec(onceki.id)}
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              class="ok-btn"
-              disabled={!sonraki}
-              aria-label={sonraki ? `Sonraki: ${sonraki.kisaAd}` : 'Sonraki dönem yok'}
-              onClick={() => sonraki && onDonemSec(sonraki.id)}
-            >
-              ›
-            </button>
+
+          <div class="hero-cizim-kutu">
+            <EvreCizimi grup={aktifGrup} />
           </div>
         </div>
 
-        <div class="metrik-izgara">
-          <div class="metrik-kutu">
-            <div class="metrik-ust">
+        {/* Kesintisiz 4'lü İnce Çizgili Özet Şeridi */}
+        <div class="stat-serit">
+          <div class="stat-hucre">
+            <div class="stat-ust">
               <span class="metrik-ikon mor">
-                <UykuIkon boyut={14} />
+                <UykuIkon boyut={13} />
               </span>
               <span class="metrik-etiket">Günlük Uyku</span>
             </div>
-            <span class="metrik-deger rakam">{seciliDonem.uykuToplam}</span>
-            <span class="metrik-alt">{kisaPencere(seciliDonem.gunduzUyku)}</span>
+            <span class="stat-deger rakam">{seciliDonem.uykuToplam}</span>
+            <span class="stat-alt">{kisaPencere(seciliDonem.gunduzUyku)}</span>
           </div>
 
-          <div class="metrik-kutu">
-            <div class="metrik-ust">
+          <div class="stat-hucre">
+            <div class="stat-ust">
               <span class="metrik-ikon sicak">
-                <SaatIkon boyut={14} />
+                <SaatIkon boyut={13} />
               </span>
               <span class="metrik-etiket">Uyanıklık</span>
             </div>
-            <span class="metrik-deger rakam">{kisaPencere(seciliDonem.uyaniklikPenceresi)}</span>
-            <span class="metrik-alt">İki uyku arası</span>
+            <span class="stat-deger rakam">{kisaPencere(seciliDonem.uyaniklikPenceresi)}</span>
+            <span class="stat-alt">İki uyku arası</span>
           </div>
 
-          <div class="metrik-kutu">
-            <div class="metrik-ust">
+          <div class="stat-hucre">
+            <div class="stat-ust">
               <span class={`metrik-ikon ${cinsiyet}`}>
-                <TartiIkon boyut={14} />
+                <TartiIkon boyut={13} />
               </span>
               <span class="metrik-etiket">Kilo ({cinsiyetAd})</span>
             </div>
-            <span class="metrik-deger rakam">{who.kilo.p50} kg</span>
-            <span class="metrik-alt rakam">
+            <span class="stat-deger rakam">{who.kilo.p50} kg</span>
+            <span class="stat-alt rakam">
               Normal: {who.kilo.p3}–{who.kilo.p97}
             </span>
           </div>
 
-          <div class="metrik-kutu">
-            <div class="metrik-ust">
+          <div class="stat-hucre">
+            <div class="stat-ust">
               <span class="metrik-ikon ana">
-                <CetvelIkon boyut={14} />
+                <CetvelIkon boyut={13} />
               </span>
               <span class="metrik-etiket">Boy ({cinsiyetAd})</span>
             </div>
-            <span class="metrik-deger rakam">{who.boy.p50} cm</span>
-            <span class="metrik-alt rakam">
+            <span class="stat-deger rakam">{who.boy.p50} cm</span>
+            <span class="stat-alt rakam">
               Normal: {who.boy.p3}–{who.boy.p97}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Editorial Alt Çizgili İç Sekmeler (Filtrelerden net ayrılır) */}
+      {/* Editoryal Alt Çizgili İç Sekmeler */}
       <div class="ic-sekmeler" role="tablist" aria-label="Dönem detay sekmeleri">
         <button
           type="button"
@@ -210,29 +219,25 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
         )}
       </div>
 
-      {/* Sekme 1: Ne Yapmalı & Oyunlar */}
+      {/* Sekme 1: Beyaz Ana Kart + Sıcak Kum Eşlikçi Kart */}
       {etkinGorunum === 'ne-yapmali' && (
         <div class="iki-sutun">
           <article class="kart">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet">
-                  <KontrolIkon />
-                </span>
-                <h3>Bu Dönemde Ne Yapmalı?</h3>
-              </div>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <KontrolIkon />
+              </span>
+              <h3>Bu Dönemde Ne Yapmalı?</h3>
             </div>
             <MaddeListesi maddeler={seciliDonem.neYapmali} ton="ana" />
           </article>
 
-          <article class="kart">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet sicak">
-                  <YildizIkon />
-                </span>
-                <h3>Oyun &amp; Etkinlik Fikirleri</h3>
-              </div>
+          <article class="kart kart-kum">
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet sicak">
+                <YildizIkon />
+              </span>
+              <h3>Oyun &amp; Etkinlik Fikirleri</h3>
             </div>
             <MaddeListesi maddeler={seciliDonem.oyunOnerileri} ton="sicak" />
           </article>
@@ -243,13 +248,11 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
       {etkinGorunum === 'beslenme-dikkat' && (
         <div class="iki-sutun">
           <article class="kart">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet">
-                  <KaseIkon />
-                </span>
-                <h3>Beslenme &amp; Emzirme</h3>
-              </div>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet">
+                <KaseIkon />
+              </span>
+              <h3>Beslenme &amp; Emzirme</h3>
             </div>
             <p>{seciliDonem.beslenmeOzet}</p>
             {who.basCevresi && (
@@ -268,7 +271,7 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
                 style={{
                   background: 'var(--sicak-acik)',
                   padding: '12px 14px',
-                  borderRadius: '12px',
+                  borderRadius: '13px',
                   fontSize: '14px',
                 }}
               >
@@ -279,13 +282,11 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
           </article>
 
           <article class="kart kart-uyari">
-            <div class="kart-ust">
-              <div class="kart-baslik-ikonlu">
-                <span class="ikon-rozet uyari">
-                  <UyariKalkanIkon />
-                </span>
-                <h3>Ne Zaman Doktora Danışmalı?</h3>
-              </div>
+            <div class="kart-baslik-ikonlu">
+              <span class="ikon-rozet uyari">
+                <UyariKalkanIkon />
+              </span>
+              <h3>Ne Zaman Doktora Danışmalı?</h3>
             </div>
             <MaddeListesi maddeler={seciliDonem.dikkatEt} ton="uyari" numarali={false} />
           </article>
@@ -305,7 +306,7 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
             <MaddeListesi maddeler={seciliDonem.motorGelisim} numarali={false} />
           </article>
 
-          <article class="kart">
+          <article class="kart kart-kum">
             <div class="kart-baslik-ikonlu">
               <span class="ikon-rozet mor">
                 <SaatIkon />
@@ -315,7 +316,7 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
             <MaddeListesi maddeler={seciliDonem.dilBilissel} numarali={false} />
           </article>
 
-          <article class="kart">
+          <article class="kart kart-kum">
             <div class="kart-baslik-ikonlu">
               <span class="ikon-rozet sicak">
                 <KalpIkon />
@@ -346,14 +347,12 @@ export function DonemlerSekme({ seciliDonemId, cinsiyet, onDonemSec }: Props): J
       {/* Sekme 4: Atak Haftaları */}
       {etkinGorunum === 'atak' && atakGoster && (
         <section class="kart">
-          <div class="kart-ust">
-            <div>
-              <h3>İlk 1 Yılda Büyüme &amp; Zihinsel Atak Haftaları</h3>
-              <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
-                Yeni bir beceri öncesi birkaç gün süren huysuzluk ve sık emme geçici bir gelişim
-                sıçramasıdır.
-              </p>
-            </div>
+          <div>
+            <h3>İlk 1 Yılda Büyüme &amp; Zihinsel Atak Haftaları</h3>
+            <p class="soluk" style={{ fontSize: '14px', marginTop: '3px' }}>
+              Yeni bir beceri öncesi birkaç gün süren huysuzluk ve sık emme geçici bir gelişim
+              sıçramasıdır.
+            </p>
           </div>
           <div class="mini-izgara">
             {BUYUME_ATAK_TAKVIMI.map((a) => (

@@ -223,7 +223,97 @@ export const GECE_SSS = [
 export const BILIMSEL_KAYNAKLAR = [
   'WHO Child Growth Standards (0–5 Yaş) & WHO Growth Reference (5–19 Yaş)',
   'CDC & AAP “Learn the Signs. Act Early.” Güncel Gelişim Basamakları (2022–2026)',
-  'AAP (American Academy of Pediatrics) & NSF Çocuk Uyku, Güvenli Uyku ve Beslenme Kılavuzları',
+  'AAP (American Academy of Pediatrics), NHS Start for Life & Raising Children Network Kılavuzları',
   'T.C. Sağlık Bakanlığı Güncel Çocukluk Dönemi Bağışıklama (Aşı) Takvimi',
   'Dr. Harvey Karp — 5S Sakinleştirme Yaklaşımı & AAPD Çocuk Diş Hekimliği Rehberi',
+] as const;
+
+/** Oda sıcaklığına göre TOG uyku tulumu & giydirme rehberi (AAP & NHS) */
+export const TOG_GIYDIRME_REHBERI = [
+  {
+    sicaklik: '16–19°C',
+    durum: 'Serin Oda',
+    tog: '2.5 TOG',
+    giyim: 'Uzun kollu zıbın + uzun kollu pamuklu tulum + 2.5 TOG uyku tulumu.',
+  },
+  {
+    sicaklik: '20–22°C',
+    durum: 'İdeal Oda',
+    tog: '1.0 TOG',
+    giyim: 'Uzun kollu pamuklu zıbın (veya ince pijama) + 1.0 TOG uyku tulumu.',
+  },
+  {
+    sicaklik: '23–24°C',
+    durum: 'Ilık Oda',
+    tog: '0.5 TOG',
+    giyim: 'Kısa kollu ince zıbın + 0.5 TOG hafif pamuklu uyku tulumu.',
+  },
+  {
+    sicaklik: '25°C ve üzeri',
+    durum: 'Sıcak Oda',
+    tog: '0.2 TOG / Tek Kat',
+    giyim: 'Sadece kısa kollu ince pamuklu zıbın veya bez + çok ince müslin tulum.',
+  },
+] as const;
+
+/** Yenidoğan mide kapasitesi & günlük süt hacmi (AAP / HealthyChildren) */
+export const YENIDOGAN_MIDE_BOYUTU = [
+  {
+    donem: '1–2. Gün',
+    benzetme: 'Kiraz',
+    capPx: 18,
+    miktar: '5–7 ml / öğün',
+    not: 'İlk günlerde birkaç damla kolostrum (ağız sütü) bebeğin midesini tamamen doldurur!',
+  },
+  {
+    donem: '3–4. Gün',
+    benzetme: 'Ceviz',
+    capPx: 26,
+    miktar: '22–30 ml / öğün',
+    not: 'Anne sütü artmaya başlar; günde 8–12 kez sık emzirme idealdir.',
+  },
+  {
+    donem: '1. Hafta',
+    benzetme: 'Kayısı',
+    capPx: 34,
+    miktar: '45–60 ml / öğün',
+    not: 'Günde 6+ ıslak bez ve düzenli sarı dışkı doyduğunun en net işaretidir.',
+  },
+  {
+    donem: '1. Ay',
+    benzetme: 'Büyük Yumurta',
+    capPx: 44,
+    miktar: '90–120 ml / öğün',
+    not: '2–4. aylarda öğün başına ortalama 120–150 ml’ye çıkar (emzirmede süre/bez takibi esastır).',
+  },
+] as const;
+
+/** İlk hafta ıslak & kirli bez merdiveni (AAP) */
+export const BEZ_MERDIVENI = [
+  { gun: '1. Gün', islak: 'En az 1 ıslak bez', kaka: '1+ siyah-yeşil (mekonyum)' },
+  { gun: '2. Gün', islak: 'En az 2 ıslak bez', kaka: '1–2 koyu geçiş kakası' },
+  { gun: '3–4. Gün', islak: '3–5 ıslak bez', kaka: 'Yeşilimsi-kahverengi geçiş' },
+  { gun: '5. Gün ve sonrası', islak: '6+ ağır ıslak bez / gün', kaka: '3–4+ hardal sarısı (anne sütü)' },
+] as const;
+
+/** Yaşa göre ateş eşikleri & güvenli yaklaşım (AAP) */
+export const ATES_REHBERI = [
+  {
+    yas: '0–3 Ay',
+    esik: '38,0°C ve üzeri',
+    seviye: 'acil' as const,
+    neYapmali: 'Belirti olmasa bile HEMEN çocuk acil / doktor değerlendirmesi gerekir. İlaç vermeden başvurun.',
+  },
+  {
+    yas: '3–6 Ay',
+    esik: '38,3°C ve üzeri',
+    seviye: 'uyari' as const,
+    neYapmali: 'Doktorunuzu arayın; bebeğin beslenmesi, uyanıklığı ve nefes hızı yakından izlenir.',
+  },
+  {
+    yas: '6 Ay – 10 Yaş',
+    esik: '39,4°C+ veya 3 günden uzun',
+    seviye: 'normal' as const,
+    neYapmali: 'Ateş sayısından çok çocuğun genel hali önemlidir. İnce giydirin, bol sıvı verin; ateş düşürücü dozu (parasetamol 2+ ay, ibuprofen 6+ ay) kiloya göre ve doktor önerisiyle verilir. Aspirin ASLA kullanılmaz!',
+  },
 ] as const;

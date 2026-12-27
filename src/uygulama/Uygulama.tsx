@@ -147,8 +147,35 @@ export function Uygulama(): JSX.Element {
         {sekme === 'buyume' && <BuyumeAraclarSekme cinsiyet={cinsiyet} />}
 
         <footer class="alt-not">
-          <strong>Bilgilendirme:</strong> WHO, CDC &amp; AAP ve T.C. Sağlık Bakanlığı güncel
-          kılavuzlarına dayalı genel bilgi rehberidir; doktor muayenesinin yerini tutmaz.
+          <p>
+            <strong>Bilgilendirme:</strong> WHO, CDC &amp; AAP, T.C. Sağlık Bakanlığı, NHS Start for
+            Life, NICE, Raising Children Network, ESPGHAN, AAPD, ERC &amp; Kızılhaç ilk yardım
+            kılavuzları ile Harvard Center on the Developing Child, Dr. Ronald Barr (PURPLE Crying),
+            Dr. Dan Siegel, Ellyn Satter ve Dr. Harvey Karp yaklaşımlarına dayalı genel bilgi
+            rehberidir; doktor muayenesinin yerini tutmaz.
+          </p>
+          <div class="alt-yazar">
+            <strong>Muhammed AK</strong>
+            <div class="alt-linkler">
+              <a
+                href="https://www.instagram.com/muhammmedak"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+              <a
+                href="https://www.linkedin.com/in/muhammed-ak"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+              <a href="https://github.com/Ryleak" target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </div>
+          </div>
         </footer>
       </main>
 

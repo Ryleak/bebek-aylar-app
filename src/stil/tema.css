@@ -194,9 +194,9 @@ p {
 }
 
 .marka-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
   background: var(--ana);
   color: var(--ana-ust);
   display: grid;
@@ -212,7 +212,7 @@ p {
 
 .marka-ad {
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -243,10 +243,10 @@ p {
 }
 
 .cinsiyet-mini button {
-  height: 30px;
-  padding: 0 12px;
+  height: 29px;
+  padding: 0 9px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--soluk);
   transition: transform 90ms ease-out, background-color 140ms ease, color 140ms ease;
@@ -965,7 +965,7 @@ p {
 /* Yenidoğan Mide Boyutu Görsel Kartları */
 .mide-izgara {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -980,7 +980,7 @@ p {
 }
 
 .mide-daire-alan {
-  height: 48px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1328,8 +1328,18 @@ p {
     padding-right: 0;
     border-right: 0;
   }
+  .marka-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+  }
   .marka-ad {
     font-size: 20px;
+  }
+  .cinsiyet-mini button {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
   }
   .metrik-izgara,
   .mide-izgara {
